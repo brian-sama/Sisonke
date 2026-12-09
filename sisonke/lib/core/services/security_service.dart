@@ -99,7 +99,7 @@ class SecurityService {
   // blocks screenshots and hides the app preview in the Android recents screen
   // across every route. These methods are intentional no-ops — removing the
   // global flag would require a native-channel toggle, which is not needed
-  // because Sisonke should always prevent screen capture.
+  // because Serevo should always prevent screen capture.
   Future<void> enableScreenshotProtection() async {}
 
   Future<void> disableScreenshotProtection() async {}

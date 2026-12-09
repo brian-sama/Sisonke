@@ -269,7 +269,7 @@ class _PrivacyGuardState extends State<PrivacyGuard> {
                           ),
                           const SizedBox(height: 18),
                           Text(
-                            'Sisonke Space',
+                            'Serevo Space',
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w900,
                               color: theme.colorScheme.onSurface,

@@ -27,6 +27,100 @@ type PendingPost = {
   flagCount: number;
 };
 
+type AiReport = {
+  id: string;
+  reason: string;
+  description: string;
+  status: string;
+  ts: number;
+};
+
+const AiReportsPanel: React.FC = () => {
+  const [reports, setReports] = useState<AiReport[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch('/api/admin/reports')
+      .then(async (res) => {
+        if (!res.ok) throw new Error('failed');
+        const payload = await res.json();
+        const raw = Array.isArray(payload) ? payload : payload.data ?? [];
+        setReports(
+          raw
+            .filter((r: any) => r.type === 'ai_response' && (r.status ?? 'pending') === 'pending')
+            .map((r: any) => ({
+              id: r.id,
+              reason: r.reason || 'other',
+              description: r.description || '',
+              status: r.status || 'pending',
+              ts: r.createdAt ? new Date(r.createdAt).getTime() : Date.now(),
+            }))
+        );
+      })
+      .catch(() => setError('Reported AI replies could not be loaded.'));
+  }, []);
+
+  const setStatus = async (id: string, status: 'resolved' | 'dismissed') => {
+    setBusy(id);
+    try {
+      const res = await apiFetch(`/api/admin/reports/${id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) setReports((prev) => prev.filter((r) => r.id !== id));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="mt-12">
+      <div className="mb-6">
+        <PageHeader title="Reported AI replies" subtitle="eFriend responses that users flagged as harmful, wrong or inappropriate" />
+      </div>
+      {error ? (
+        <p className="text-sm text-rose-600">{error}</p>
+      ) : reports.length === 0 ? (
+        <EmptyState icon={Check} title="No open reports" description="No AI replies are waiting for review." />
+      ) : (
+        <div className="space-y-3">
+          {reports.map((r) => (
+            <SisonkeCard key={r.id} className="p-5 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-wide">
+                  <AlertTriangle size={10} strokeWidth={3} /> {r.reason}
+                </span>
+                <span className="text-[10px] font-bold text-zinc-400">{timeAgo(r.ts)}</span>
+              </div>
+              <p className="text-sm text-zinc-700 whitespace-pre-wrap">{r.description}</p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={busy === r.id}
+                  onClick={() => setStatus(r.id, 'resolved')}
+                  className="px-4 py-2 bg-emerald-500 text-white rounded-xl text-xs font-bold disabled:opacity-50"
+                >
+                  Mark resolved
+                </button>
+                <button
+                  type="button"
+                  disabled={busy === r.id}
+                  onClick={() => setStatus(r.id, 'dismissed')}
+                  className="px-4 py-2 bg-zinc-200 text-zinc-700 rounded-xl text-xs font-bold disabled:opacity-50"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </SisonkeCard>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const ModerationQueue: React.FC = () => {
   const [posts, setPosts] = useState<PendingPost[]>([]);
   const [selected, setSelected] = useState<PendingPost | null>(null);
@@ -179,6 +273,8 @@ export const ModerationQueue: React.FC = () => {
           </AnimatePresence>
         </div>
       </div>
+
+      <AiReportsPanel />
     </div>
   );
 };

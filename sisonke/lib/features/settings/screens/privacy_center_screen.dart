@@ -70,7 +70,7 @@ class PrivacyCenterScreen extends StatelessWidget {
               context,
               'Medical disclaimer',
               Icons.health_and_safety_rounded,
-              'Sisonke supports wellness and routing to help. It does not replace emergency, medical, or legal services.',
+              'Serevo supports wellness and routing to help. It does not replace emergency, medical, or legal services.',
             ),
           ],
         ),

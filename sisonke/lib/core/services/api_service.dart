@@ -488,6 +488,48 @@ class ApiService {
     }
   }
 
+  /// Flags an eFriend reply for staff review.
+  Future<void> reportAiResponse({
+    required String responseText,
+    required String reason,
+    String? sessionId,
+    String? details,
+  }) async {
+    try {
+      final payload = <String, dynamic>{
+        'responseText': responseText.length > 4000
+            ? responseText.substring(0, 4000)
+            : responseText,
+        'reason': reason,
+      };
+      if (sessionId != null) payload['sessionId'] = sessionId;
+      if (details != null && details.trim().isNotEmpty) {
+        payload['details'] = details.trim();
+      }
+      final deviceId = await _secureStorage.read(key: AppConstants.deviceIdKey);
+      if (deviceId != null) payload['deviceId'] = deviceId;
+      await _dio.post('/chatbot/report', data: payload);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  /// Permanently deletes the signed-in account on the server, then clears
+  /// the session and device identifiers stored on this phone.
+  Future<void> deleteAccount({String? password}) async {
+    try {
+      final payload = <String, dynamic>{'confirm': 'DELETE'};
+      if (password != null && password.isNotEmpty) payload['password'] = password;
+      await _dio.post('/account/delete', data: payload);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+    await logout();
+    try {
+      await _secureStorage.delete(key: AppConstants.deviceIdKey);
+    } catch (_) {}
+  }
+
   Future<Map<String, dynamic>> saveOnboardingProfile({
     required String nickname,
     required int age,

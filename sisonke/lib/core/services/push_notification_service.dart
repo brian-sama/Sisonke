@@ -57,11 +57,11 @@ class PushNotificationService {
         // copy and Android NotificationVisibility.private.
         final isSensitive = message.data['sensitive'] != 'false';
         final safeTitle = isSensitive
-            ? 'Sisonke'
-            : (notification.title ?? 'Sisonke');
+            ? 'Serevo'
+            : (notification.title ?? 'Serevo');
         final safeBody = isSensitive
             ? 'You have a new update. Open the app to view.'
-            : (notification.body ?? 'Open Sisonke to view.');
+            : (notification.body ?? 'Open Serevo to view.');
 
         _localNotifications.show(
           id: notification.hashCode,
@@ -70,7 +70,7 @@ class PushNotificationService {
           notificationDetails: const NotificationDetails(
             android: AndroidNotificationDetails(
               'sisonke_updates',
-              'Sisonke updates',
+              'Serevo updates',
               channelDescription: 'App updates and reminders',
               importance: Importance.high,
               priority: Priority.high,

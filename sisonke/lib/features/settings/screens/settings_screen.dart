@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sisonke/shared/widgets/index.dart';
 import 'package:sisonke/theme/night_mode_provider.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
+import '../../../core/services/local_database_service.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -268,14 +270,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _buildSettingsItem(
               context,
-              'Delete personal records',
-              Icons.delete_outline_rounded,
-              () => _showInfo(
-                context,
-                title: 'Delete personal data',
-                body:
-                    'A production account supports verified deletion of profile, counselor cases, device tokens, and private records. Journal and mood entries stored locally on this device can be cleared any time.',
-              ),
+              'Delete my account',
+              Icons.delete_forever_outlined,
+              () => _confirmDeleteAccount(context),
             ),
             _buildSettingsItem(
               context,
@@ -285,20 +282,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 context,
                 title: 'Export support report',
                 body:
-                    'Authorized exports include case status, counselor notes visible to authorized staff, and safety timeline metadata without exposing private journal content.',
+                    'To request a copy of the information Serevo holds about you, ask your counsellor or email the support address listed on the Serevo store page.',
               ),
             ),
           ]),
           _buildSettingsSection(context, 'About', [
             _buildSettingsItem(
               context,
-              'About Sisonke',
+              'About Serevo',
               Icons.info_rounded,
               () => _showInfo(
                 context,
-                title: 'About Sisonke',
+                title: 'About Serevo',
                 body:
-                    'Sisonke is a privacy-conscious mental health and SRHR support app. Emergency content works offline, and private journal/check-in data stays on your phone by default.',
+                    'Serevo is a privacy-conscious mental health and SRHR support app. Emergency content works offline, and private journal/check-in data stays on your phone by default.',
               ),
             ),
             _buildSettingsItem(
@@ -317,6 +314,81 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
+    final api = ApiService();
+    final user = await api.getCurrentUser();
+    final hasPassword = user != null && user['isGuest'] == false;
+    final passwordController = TextEditingController();
+    if (!context.mounted) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete your account?'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'This permanently deletes your Serevo account and the data linked to it: '
+                'profile, AI chat history, counselling requests and messages, community posts, '
+                'circle and programme memberships, trusted contact and notifications. '
+                'Mood check-ins and journal entries on this phone are erased too.\n\n'
+                'This cannot be undone.',
+              ),
+              if (hasPassword) ...[
+                const SizedBox(height: 16),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete permanently'),
+          ),
+        ],
+      ),
+    );
+    final password = passwordController.text;
+    passwordController.dispose();
+    if (confirmed != true || !context.mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    try {
+      final token = await api.getCurrentToken();
+      if (token != null && token.isNotEmpty) {
+        await api.deleteAccount(password: hasPassword ? password : null);
+      }
+      await LocalDatabaseService().clearAll();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Your account and data have been deleted.')),
+      );
+      router.go('/onboarding');
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not delete your account: ${'$e'.replaceFirst('ApiException: ', '')}')),
+      );
+    }
   }
 
   void _showInfo(

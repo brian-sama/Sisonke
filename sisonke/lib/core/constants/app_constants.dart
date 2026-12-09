@@ -19,7 +19,7 @@ class AppConstants {
   
   // App Configuration
   static const String appName = 'Serevo';
-  static const String appVersion = '1.0.2';
+  static const String appVersion = '1.0.3';
   static const bool isDebugMode = kDebugMode;
   
   // Resource Categories

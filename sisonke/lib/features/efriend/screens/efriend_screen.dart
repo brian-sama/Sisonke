@@ -387,6 +387,7 @@ class _EFriendScreenState extends State<EFriendScreen>
           persona: _persona,
           isDark: isDark,
           onCounselorTap: () => context.push('/talk-to-counselor'),
+          onReport: message.aiGenerated ? () => _reportReply(message) : null,
         );
       },
     );
@@ -618,6 +619,94 @@ class _EFriendScreenState extends State<EFriendScreen>
     );
   }
 
+  Future<void> _reportReply(_ChatMessage message) async {
+    const reasons = {
+      'harmful': 'Harmful or unsafe advice',
+      'inaccurate': 'Wrong or misleading information',
+      'inappropriate': 'Inappropriate or sexual content',
+      'offensive': 'Offensive or hateful',
+      'other': 'Something else',
+    };
+    var selected = 'harmful';
+    final detailsController = TextEditingController();
+    final submit = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Report this reply'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'eFriend replies are written by AI and can be wrong. '
+                  'Our team reviews every report.',
+                ),
+                const SizedBox(height: 8),
+                RadioGroup<String>(
+                  groupValue: selected,
+                  onChanged: (value) =>
+                      setDialogState(() => selected = value ?? selected),
+                  child: Column(
+                    children: [
+                      for (final entry in reasons.entries)
+                        RadioListTile<String>(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          value: entry.key,
+                          title: Text(entry.value),
+                        ),
+                    ],
+                  ),
+                ),
+                TextField(
+                  controller: detailsController,
+                  maxLength: 500,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Anything else? (optional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Send report'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final details = detailsController.text;
+    detailsController.dispose();
+    if (submit != true || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _api.reportAiResponse(
+        responseText: message.text,
+        reason: selected,
+        sessionId: _sessionId,
+        details: details,
+      );
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Thanks. Our team will review this reply.')),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not send the report. Please try again.')),
+      );
+    }
+  }
+
   Future<void> _send() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
@@ -641,7 +730,7 @@ class _EFriendScreenState extends State<EFriendScreen>
 
       if (!mounted) return;
       setState(() {
-        _messages.add(_ChatMessage(fromUser: false, text: reply, risk: risk));
+        _messages.add(_ChatMessage(fromUser: false, text: reply, risk: risk, aiGenerated: true));
         _sending = false;
       });
       _scrollToBottom();
@@ -1004,11 +1093,13 @@ class _ChatMessage {
   final bool fromUser;
   final String text;
   final String risk;
+  final bool aiGenerated;
 
   const _ChatMessage({
     required this.fromUser,
     required this.text,
     required this.risk,
+    this.aiGenerated = false,
   });
 }
 
@@ -1131,12 +1222,14 @@ class _MessageBubbleRow extends StatelessWidget {
   final String persona;
   final bool isDark;
   final VoidCallback onCounselorTap;
+  final VoidCallback? onReport;
 
   const _MessageBubbleRow({
     required this.message,
     required this.persona,
     required this.isDark,
     required this.onCounselorTap,
+    this.onReport,
   });
 
   @override
@@ -1279,6 +1372,21 @@ class _MessageBubbleRow extends StatelessWidget {
                       label: const Text('Speak to a Counselor now'),
                     ),
                   ],
+                  if (onReport != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          minimumSize: const Size(0, 30),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          foregroundColor: isDark ? Colors.white60 : const Color(0xFF64748B),
+                        ),
+                        onPressed: onReport,
+                        icon: const Icon(Icons.flag_outlined, size: 15),
+                        label: const Text('Report', style: TextStyle(fontSize: 12)),
+                      ),
+                    ),
                 ],
               ),
             ),

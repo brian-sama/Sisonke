@@ -109,7 +109,7 @@ class _QuickExitScreenState extends State<QuickExitScreen> {
           const SizedBox(width: 16),
           const Expanded(
             child: Text(
-              'Quick Exit immediately hides Sisonke without taking over normal back navigation.',
+              'Quick Exit immediately hides Serevo without taking over normal back navigation.',
               style: TextStyle(fontWeight: FontWeight.w500),
             ),
           ),

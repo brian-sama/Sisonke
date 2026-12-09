@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
-    android:contentDescription="Sisonke Friend widget"
+    android:contentDescription="Serevo Friend widget"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -16,7 +16,7 @@
             android:id="@+id/widget_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sisonke Friend"
+            android:text="Serevo Friend"
             android:textColor="#00A6A6"
             android:textSize="14sp"
             android:textStyle="bold" />

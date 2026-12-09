@@ -22,6 +22,14 @@ class LocalDatabaseService {
 
   Isar get isar => _isar;
 
+  /// Removes every mood, journal and recovery entry stored on this device.
+  Future<void> clearAll() async {
+    await init();
+    await _isar.writeTxn(() async {
+      await _isar.clear();
+    });
+  }
+
   // Mood Methods
   Future<void> saveMood(MoodEntry entry) async {
     await _isar.writeTxn(() async {

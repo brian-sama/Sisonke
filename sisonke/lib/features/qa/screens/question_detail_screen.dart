@@ -124,7 +124,7 @@ class QuestionDetailScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      answer.expertName ?? 'Sisonke Expert',
+                      answer.expertName ?? 'Serevo Expert',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     if (answer.expertRole != null)

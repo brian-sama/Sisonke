@@ -35,6 +35,7 @@ import notificationRoutes from './routes/notifications';
 import circlesRoutes from './routes/circles';
 import programmeRoutes from './routes/programmes';
 import outreachRoutes from './routes/outreach';
+import accountRoutes from './routes/account';
 
 validateEnv();
 
@@ -110,6 +111,7 @@ app.use('/api/programmes', programmeRoutes);
 app.use('/api/health', healthRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/account', accountRoutes);
 app.use('/api/roles', rolesRoutes);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/questions', questionRoutes);

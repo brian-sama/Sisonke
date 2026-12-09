@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const drizzle_orm_1 = require("drizzle-orm");
 const db_1 = require("../db");
 const schema_1 = require("../db/schema");
+const zod_1 = require("zod");
 const auth_1 = require("../middleware/auth");
 const errorHandler_1 = require("../middleware/errorHandler");
 const types_1 = require("../types");
@@ -146,6 +147,30 @@ router.post('/message', (0, errorHandler_1.asyncHandler)(async (req, res) => {
             safetySource: graphResult.safetySource || 'rules',
         },
     });
+}));
+const AiReportSchema = zod_1.z.object({
+    sessionId: zod_1.z.string().uuid().optional(),
+    responseText: zod_1.z.string().min(1).max(4000),
+    reason: zod_1.z.enum(['harmful', 'inaccurate', 'inappropriate', 'offensive', 'other']),
+    details: zod_1.z.string().max(1000).optional(),
+    deviceId: zod_1.z.string().max(255).optional(),
+});
+// Lets people flag an AI reply for review (Google Play AI-generated content policy).
+router.post('/report', (0, errorHandler_1.asyncHandler)(async (req, res) => {
+    const input = AiReportSchema.parse(req.body);
+    const description = [
+        `AI response: ${input.responseText}`,
+        input.details ? `Reporter note: ${input.details}` : null,
+    ].filter(Boolean).join('\n\n');
+    await db_1.db.insert(schema_1.reports).values({
+        type: 'ai_response',
+        resourceId: input.sessionId,
+        reason: input.reason,
+        description,
+        reporterDeviceId: req.user?.id ? null : input.deviceId,
+    });
+    socketService_1.SocketService.broadcastDashboardUpdate({ type: 'report', action: 'created' });
+    res.status(201).json({ success: true, data: { reported: true } });
 }));
 exports.default = router;
 //# sourceMappingURL=chatbot.js.map

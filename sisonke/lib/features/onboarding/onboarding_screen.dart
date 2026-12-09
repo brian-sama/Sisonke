@@ -555,7 +555,7 @@ class _ConsentPage extends StatelessWidget {
           _ConsentPoint(
             icon: Icons.health_and_safety_rounded,
             text:
-                'Sisonke is not an emergency service. If you are in immediate danger, please contact emergency services.',
+                'Serevo is not an emergency service. If you are in immediate danger, please contact emergency services.',
           ),
           const SizedBox(height: 28),
           InkWell(

@@ -297,7 +297,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
                   contentPadding: EdgeInsets.zero,
                   value: _isLocked,
                   title: Text(
-                    'Lock with Sisonke PIN?',
+                    'Lock with Serevo PIN?',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,

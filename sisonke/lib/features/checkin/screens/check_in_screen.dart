@@ -71,7 +71,7 @@ class CheckInScreen extends StatelessWidget {
                 onTap: () => context.push('/check-in/recovery'),
               ),
               PastelToolCard(
-                title: 'Sisonke Friend',
+                title: 'Serevo Friend',
                 subtitle: 'Talk it through',
                 icon: Icons.smart_toy_rounded,
                 color: SisonkeColors.clay,

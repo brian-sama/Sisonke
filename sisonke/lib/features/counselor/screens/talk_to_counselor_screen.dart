@@ -34,7 +34,7 @@ class TalkToCounselorScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Sisonke is a completely secure, private, and non-judgmental space.',
+              'Serevo is a completely secure, private, and non-judgmental space.',
               style: TextStyle(
                 fontSize: 13,
                 color: isDark
