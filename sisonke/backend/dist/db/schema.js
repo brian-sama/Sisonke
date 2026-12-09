@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.outreachCampaigns = exports.resourceViews = exports.trustedContacts = exports.circleMessages = exports.circleMembers = exports.circles = exports.securityLogs = exports.notifications = exports.cmsContent = exports.communityPosts = exports.counselorNotes = exports.counselingMessages = exports.counselorCases = exports.chatbotMessages = exports.chatbotSessions = exports.journalEntries = exports.moodCheckins = exports.analyticsEvents = exports.emergencyContacts = exports.reports = exports.bookmarks = exports.answers = exports.questions = exports.resources = exports.userProfiles = exports.auditLogs = exports.users = exports.userRoles = exports.roles = exports.analyticsEventEnum = exports.contentStatusEnum = exports.reportStatusEnum = exports.questionCategoryEnum = exports.resourceCategoryEnum = exports.cmsContentTypeEnum = exports.communityPostStatusEnum = exports.counselorCaseStatusEnum = exports.roleNameEnum = exports.riskLevelEnum = exports.chatbotPersonaEnum = exports.outreachSegmentEnum = exports.circleThemeEnum = exports.ageGroupEnum = void 0;
+exports.enrolments = exports.programmes = exports.organisations = exports.outreachCampaigns = exports.resourceViews = exports.trustedContacts = exports.circleMessages = exports.circleMembers = exports.circles = exports.securityLogs = exports.notifications = exports.cmsContent = exports.communityPosts = exports.counselorNotes = exports.counselingMessages = exports.counselorCases = exports.chatbotMessages = exports.chatbotSessions = exports.journalEntries = exports.moodCheckins = exports.analyticsEvents = exports.emergencyContacts = exports.reports = exports.bookmarks = exports.answers = exports.questions = exports.resources = exports.userProfiles = exports.auditLogs = exports.users = exports.userRoles = exports.roles = exports.analyticsEventEnum = exports.contentStatusEnum = exports.reportStatusEnum = exports.questionCategoryEnum = exports.resourceCategoryEnum = exports.cmsContentTypeEnum = exports.communityPostStatusEnum = exports.counselorCaseStatusEnum = exports.roleNameEnum = exports.riskLevelEnum = exports.chatbotPersonaEnum = exports.outreachSegmentEnum = exports.circleThemeEnum = exports.ageGroupEnum = void 0;
 const pg_core_1 = require("drizzle-orm/pg-core");
 // Enums
 exports.ageGroupEnum = (0, pg_core_1.pgEnum)('age_group', ['13-15', '16-17', '18-24', '25+']);
@@ -392,4 +392,19 @@ exports.outreachCampaigns = (0, pg_core_1.pgTable)('outreach_campaigns', {
     createdBy: (0, pg_core_1.uuid)('created_by').references(() => exports.users.id),
     createdAt: (0, pg_core_1.timestamp)('created_at').defaultNow(),
 });
+exports.organisations = (0, pg_core_1.pgTable)('organisations', {
+    id: (0, pg_core_1.uuid)('id').primaryKey().defaultRandom(),
+    name: (0, pg_core_1.varchar)('name', { length: 120 }).notNull(),
+    ownerId: (0, pg_core_1.uuid)('owner_id').notNull().references(() => exports.users.id),
+});
+exports.programmes = (0, pg_core_1.pgTable)('programmes', {
+    id: (0, pg_core_1.uuid)('id').primaryKey().defaultRandom(),
+    name: (0, pg_core_1.varchar)('name', { length: 120 }).notNull(),
+    organisationId: (0, pg_core_1.uuid)('organisation_id').notNull().references(() => exports.organisations.id, { onDelete: 'cascade' }),
+    inviteCode: (0, pg_core_1.uuid)('invite_code').notNull().unique().defaultRandom(),
+});
+exports.enrolments = (0, pg_core_1.pgTable)('programme_enrolments', {
+    userId: (0, pg_core_1.uuid)('user_id').notNull().references(() => exports.users.id, { onDelete: 'cascade' }),
+    programmeId: (0, pg_core_1.uuid)('programme_id').notNull().references(() => exports.programmes.id, { onDelete: 'cascade' }),
+}, table => ({ pk: (0, pg_core_1.primaryKey)({ columns: [table.userId, table.programmeId] }) }));
 //# sourceMappingURL=schema.js.map

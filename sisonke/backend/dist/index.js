@@ -34,6 +34,7 @@ const counselor_1 = __importDefault(require("./routes/counselor"));
 const community_1 = __importDefault(require("./routes/community"));
 const notifications_1 = __importDefault(require("./routes/notifications"));
 const circles_1 = __importDefault(require("./routes/circles"));
+const programmes_1 = __importDefault(require("./routes/programmes"));
 const outreach_1 = __importDefault(require("./routes/outreach"));
 (0, env_1.validateEnv)();
 const app = (0, express_1.default)();
@@ -95,6 +96,7 @@ app.use((req, res, next) => {
     next();
 });
 // Routes
+app.use('/api/programmes', programmes_1.default);
 app.use('/api/health', health_1.default);
 app.use('/api/upload', upload_1.default);
 app.use('/api/auth', auth_1.default);

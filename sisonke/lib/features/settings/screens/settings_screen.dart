@@ -252,6 +252,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ]),
           _buildSettingsSection(context, 'Data & Controls', [
+            _buildSettingsItem(context, 'Organisation programmes', Icons.groups_outlined,
+                () => context.push('/programmes')),
             _buildSettingsItem(
               context,
               'Saved Bookmarks',
@@ -260,7 +262,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _buildSettingsItem(
               context,
-              'Facilitator & Counselor Login',
+              'Personal account or staff sign-in',
               Icons.admin_panel_settings_outlined,
               () => context.push('/auth'),
             ),

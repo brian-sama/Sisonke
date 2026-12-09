@@ -33,6 +33,7 @@ import counselorRoutes from './routes/counselor';
 import communityRoutes from './routes/community';
 import notificationRoutes from './routes/notifications';
 import circlesRoutes from './routes/circles';
+import programmeRoutes from './routes/programmes';
 import outreachRoutes from './routes/outreach';
 
 validateEnv();
@@ -105,6 +106,7 @@ app.use((req, res, next) => {
 });
 
 // Routes
+app.use('/api/programmes', programmeRoutes);
 app.use('/api/health', healthRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/auth', authRoutes);

@@ -19,11 +19,8 @@ const canUseCounselorAi = async (caseId, user) => {
     const [item] = await db_1.db.select().from(schema_1.counselorCases).where((0, drizzle_orm_1.eq)(schema_1.counselorCases.id, caseId)).limit(1);
     if (!item)
         return null;
-    if (item.counselorId === user.id)
-        return item;
-    if ((0, auth_1.hasAnyRole)(user, ['admin', 'system-admin', 'super-admin']))
-        return item;
-    return null;
+    // Conversation content is only processed for the counsellor assigned to the case.
+    return item.counselorId === user.id && (0, auth_1.hasAnyRole)(user, ['counselor']) ? item : null;
 };
 const loadCaseMessages = async (caseId) => {
     const rows = await db_1.db
@@ -49,7 +46,8 @@ router.post('/requests', auth_1.authMiddleware, (0, errorHandler_1.asyncHandler)
     for (const user of staffUsers) {
         const userRoles = await authService_1.AuthService.getUserRoles(user.id);
         const roleNames = userRoles.map(r => r.name.toLowerCase().replace(/_/g, '-'));
-        if (roleNames.some((role) => ['counselor', 'admin', 'system-admin', 'super-admin'].includes(role))) {
+        // Administrators run the platform; only counsellors can receive private cases.
+        if (roleNames.includes('counselor')) {
             counselors.push(user);
         }
     }
@@ -310,6 +308,10 @@ router.post('/cases/:id/callback', (0, errorHandler_1.asyncHandler)(async (req, 
     const callbackPhone = String(req.body.callbackPhone || '').trim();
     if (!callbackPhone)
         return res.status(400).json({ success: false, error: 'Callback phone is required.' });
+    const [callbackCase] = await db_1.db.select().from(schema_1.counselorCases).where((0, drizzle_orm_1.eq)(schema_1.counselorCases.id, req.params.id)).limit(1);
+    if (!callbackCase || (callbackCase.userId !== req.user.id && callbackCase.counselorId !== req.user.id)) {
+        return res.status(404).json({ success: false, error: 'Case not found.' });
+    }
     const [updated] = await db_1.db.update(schema_1.counselorCases).set({
         status: 'callback_requested',
         callbackPhone,

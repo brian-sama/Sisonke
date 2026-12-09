@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, text, boolean, timestamp, integer, jsonb, pgEnum } from 'drizzle-orm/pg-core';
+import { primaryKey, pgTable, uuid, varchar, text, boolean, timestamp, integer, jsonb, pgEnum } from 'drizzle-orm/pg-core';
 
 // Enums
 export const ageGroupEnum = pgEnum('age_group', ['13-15', '16-17', '18-24', '25+']);
@@ -470,3 +470,21 @@ export type ResourceView = typeof resourceViews.$inferSelect;
 export type NewResourceView = typeof resourceViews.$inferInsert;
 export type OutreachCampaign = typeof outreachCampaigns.$inferSelect;
 export type NewOutreachCampaign = typeof outreachCampaigns.$inferInsert;
+
+export const organisations = pgTable('organisations', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: varchar('name', { length: 120 }).notNull(),
+  ownerId: uuid('owner_id').notNull().references(() => users.id),
+});
+
+export const programmes = pgTable('programmes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: varchar('name', { length: 120 }).notNull(),
+  organisationId: uuid('organisation_id').notNull().references(() => organisations.id, { onDelete: 'cascade' }),
+  inviteCode: uuid('invite_code').notNull().unique().defaultRandom(),
+});
+
+export const enrolments = pgTable('programme_enrolments', {
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  programmeId: uuid('programme_id').notNull().references(() => programmes.id, { onDelete: 'cascade' }),
+}, table => ({ pk: primaryKey({ columns: [table.userId, table.programmeId] }) }));

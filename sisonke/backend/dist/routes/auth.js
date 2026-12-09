@@ -54,24 +54,23 @@ router.post('/register', (0, errorHandler_1.asyncHandler)(async (req, res) => {
     // Hash password
     const saltRounds = 12;
     const passwordHash = await bcryptjs_1.default.hash(validatedData.password, saltRounds);
-    // Create user
-    const newUser = await db_1.db
-        .insert(schema_1.users)
-        .values({
-        email: validatedData.email,
-        passwordHash,
-        isGuest: false,
-    })
-        .returning({
-        id: schema_1.users.id,
-        email: schema_1.users.email,
-        isGuest: schema_1.users.isGuest,
-        mustChangePassword: schema_1.users.mustChangePassword,
+    // Account and baseline role must exist together, including on a fresh installation.
+    const newUser = await db_1.db.transaction(async (tx) => {
+        await tx.insert(schema_1.roles).values({ name: 'USER' }).onConflictDoNothing();
+        const [role] = await tx.select({ id: schema_1.roles.id }).from(schema_1.roles).where((0, drizzle_orm_1.eq)(schema_1.roles.name, 'USER'));
+        const created = await tx.insert(schema_1.users).values({
+            email: validatedData.email, passwordHash, isGuest: false,
+        }).onConflictDoNothing({ target: schema_1.users.email }).returning({
+            id: schema_1.users.id, email: schema_1.users.email, isGuest: schema_1.users.isGuest, mustChangePassword: schema_1.users.mustChangePassword,
+        });
+        if (created.length)
+            await tx.insert(schema_1.userRoles).values({ userId: created[0].id, roleId: role.id });
+        return created;
     });
-    // Assign USER role
-    await authService_1.AuthService.assignRole(newUser[0].id, 'USER');
+    if (!newUser.length)
+        return res.status(400).json({ success: false, error: 'User already exists with this email' });
     // Get user roles for response
-    const userRoles = await authService_1.AuthService.getUserRoles(newUser[0].id);
+    const assignedRoles = await authService_1.AuthService.getUserRoles(newUser[0].id);
     const token = generateToken(newUser[0].id);
     res.status(201).json({
         success: true,
@@ -79,7 +78,7 @@ router.post('/register', (0, errorHandler_1.asyncHandler)(async (req, res) => {
             user: {
                 id: newUser[0].id,
                 email: newUser[0].email,
-                roles: userRoles.map(r => r.name).map(auth_1.normalizeRole),
+                roles: assignedRoles.map(r => r.name).map(auth_1.normalizeRole),
                 isGuest: newUser[0].isGuest,
                 mustChangePassword: newUser[0].mustChangePassword,
             },

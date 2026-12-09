@@ -17,6 +17,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _api = ApiService();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  var _registering = false;
   var _loading = false;
   var _obscurePassword = true;
   String? _error;
@@ -31,14 +32,18 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return SisonkeScaffold(
-      title: 'Sign in',
+      title: _registering ? 'Create personal account' : 'Sign in',
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const WellnessIllustrationCard(
-            title: 'Welcome back',
+          Image.asset('assets/logo.png', height: 76, semanticLabel: 'Serevo'),
+          const SizedBox(height: 12),
+          WellnessIllustrationCard(
+            title: _registering
+                ? 'Your personal Serevo account'
+                : 'Welcome to Serevo',
             body:
-                'Use one login. Sisonke will open the right space for your role.',
+                'Use Serevo independently. Joining an organisation programme is optional.',
             icon: Icons.lock_open_rounded,
             color: SisonkeColors.mint,
           ),
@@ -78,7 +83,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ],
           const SizedBox(height: 18),
           FilledButton.icon(
-            onPressed: _loading ? null : _login,
+            onPressed: _loading ? null : _authenticate,
             icon: _loading
                 ? const SizedBox(
                     width: 18,
@@ -86,7 +91,20 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.login_rounded),
-            label: const Text('Sign in'),
+            label: Text(_registering ? 'Create personal account' : 'Sign in'),
+          ),
+          TextButton(
+            onPressed: _loading
+                ? null
+                : () => setState(() {
+                    _registering = !_registering;
+                    _error = null;
+                  }),
+            child: Text(
+              _registering
+                  ? 'Already registered? Sign in'
+                  : 'Create personal account',
+            ),
           ),
           const SizedBox(height: 10),
           TextButton(
@@ -117,13 +135,19 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  Future<void> _login() async {
+  Future<void> _authenticate() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final data = await _api.login(_email.text.trim(), _password.text);
+      if (_registering && _password.text.length < 6) {
+        setState(() => _error = 'Use at least 6 characters for your password.');
+        return;
+      }
+      final data = _registering
+          ? await _api.register(_email.text.trim(), _password.text)
+          : await _api.login(_email.text.trim(), _password.text);
       final user = Map<String, dynamic>.from(data['user'] as Map);
       if (!mounted) return;
       if (_api.userHasRole(user, 'counselor')) {

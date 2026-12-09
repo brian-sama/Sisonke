@@ -1,3 +1,4 @@
+import 'package:sisonke/features/settings/screens/programmes_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -93,6 +94,7 @@ final GoRouter router = GoRouter(
       path: '/topic-selection',
       builder: (context, state) => const TopicSelectionScreen(),
     ),
+    GoRoute(path: '/programmes', builder: (context, state) => const ProgrammesScreen()),
     GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
     GoRoute(
       path: '/counselor-mode',

@@ -23,9 +23,8 @@ const isAssignedCounselor = async (caseId: string, userId: string) => {
 const canUseCounselorAi = async (caseId: string, user: NonNullable<Express.Request['user']>) => {
   const [item] = await db.select().from(counselorCases).where(eq(counselorCases.id, caseId)).limit(1);
   if (!item) return null;
-  if (item.counselorId === user.id) return item;
-  if (hasAnyRole(user, ['admin', 'system-admin', 'super-admin'])) return item;
-  return null;
+  // Conversation content is only processed for the counsellor assigned to the case.
+  return item.counselorId === user.id && hasAnyRole(user, ['counselor']) ? item : null;
 };
 
 const loadCaseMessages = async (caseId: string) => {
@@ -53,7 +52,8 @@ router.post('/requests', authMiddleware, asyncHandler(async (req, res) => {
   for (const user of staffUsers) {
     const userRoles = await AuthService.getUserRoles(user.id);
     const roleNames = userRoles.map(r => r.name.toLowerCase().replace(/_/g, '-'));
-    if (roleNames.some((role: string) => ['counselor', 'admin', 'system-admin', 'super-admin'].includes(role))) {
+    // Administrators run the platform; only counsellors can receive private cases.
+    if (roleNames.includes('counselor')) {
       counselors.push(user);
     }
   }
@@ -352,6 +352,10 @@ router.post('/cases/:id/ai-risk-review', asyncHandler(async (req, res) => {
 router.post('/cases/:id/callback', asyncHandler(async (req, res) => {
   const callbackPhone = String(req.body.callbackPhone || '').trim();
   if (!callbackPhone) return res.status(400).json({ success: false, error: 'Callback phone is required.' });
+  const [callbackCase] = await db.select().from(counselorCases).where(eq(counselorCases.id, req.params.id)).limit(1);
+  if (!callbackCase || (callbackCase.userId !== req.user!.id && callbackCase.counselorId !== req.user!.id)) {
+    return res.status(404).json({ success: false, error: 'Case not found.' });
+  }
 
   const [updated] = await db.update(counselorCases).set({
     status: 'callback_requested' as any,

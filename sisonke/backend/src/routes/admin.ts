@@ -21,7 +21,7 @@ import {
   userRoles,
   auditLogs,
 } from '../db/schema';
-import { authMiddleware, adminOnly, dashboardAccess, hasRole, superAdminOnly } from '../middleware/auth';
+import { authMiddleware, adminOnly, dashboardAccess, hasRole, normalizeRole, superAdminOnly } from '../middleware/auth';
 import { asyncHandler } from '../middleware/errorHandler';
 import {
   CreateEmergencyContactSchema,
@@ -476,6 +476,11 @@ router.post('/counselor-cases/:id/assign', dashboardAccess, asyncHandler(async (
     return res.status(403).json({ success: false, error: 'You cannot reassign this case' });
   }
 
+  const targetRoles = (await AuthService.getUserRoles(counselorId)).map(r => normalizeRole(r.name));
+  if (!targetRoles.includes('counselor')) {
+    return res.status(400).json({ success: false, error: 'Cases can only be assigned to counselors' });
+  }
+
   const [updated] = await db.update(counselorCases).set({
     counselorId,
     status: 'assigned' as any,
@@ -629,6 +634,9 @@ router.post('/counselor-cases/:id/notes', dashboardAccess, asyncHandler(async (r
 router.get('/counselor-cases/:id/messages', dashboardAccess, asyncHandler(async (req, res) => {
   const [existing] = await db.select().from(counselorCases).where(eq(counselorCases.id, req.params.id)).limit(1);
   if (!existing) return res.status(404).json({ success: false, error: 'Case not found' });
+  if (!canSeePrivateCase(req.user, existing)) {
+    return res.status(403).json({ success: false, error: 'Only the assigned counselor can access case messages' });
+  }
 
   const messages = await db
     .select()
@@ -642,6 +650,9 @@ router.get('/counselor-cases/:id/messages', dashboardAccess, asyncHandler(async 
 router.post('/counselor-cases/:id/messages', dashboardAccess, asyncHandler(async (req, res) => {
   const [existing] = await db.select().from(counselorCases).where(eq(counselorCases.id, req.params.id)).limit(1);
   if (!existing) return res.status(404).json({ success: false, error: 'Case not found' });
+  if (!canSeePrivateCase(req.user, existing)) {
+    return res.status(403).json({ success: false, error: 'Only the assigned counselor can access case messages' });
+  }
 
   const content = String(req.body.content || '').trim();
   const messageType = String(req.body.messageType || 'text');

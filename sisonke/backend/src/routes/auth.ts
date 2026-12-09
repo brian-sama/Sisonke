@@ -58,26 +58,22 @@ router.post('/register', asyncHandler(async (req, res) => {
   const saltRounds = 12;
   const passwordHash = await bcrypt.hash(validatedData.password, saltRounds);
 
-  // Create user
-  const newUser = await db
-    .insert(users)
-    .values({
-      email: validatedData.email,
-      passwordHash,
-      isGuest: false,
-    })
-    .returning({
-      id: users.id,
-      email: users.email,
-      isGuest: users.isGuest,
-      mustChangePassword: users.mustChangePassword,
+  // Account and baseline role must exist together, including on a fresh installation.
+  const newUser = await db.transaction(async tx => {
+    await tx.insert(roles).values({ name: 'USER' }).onConflictDoNothing();
+    const [role] = await tx.select({ id: roles.id }).from(roles).where(eq(roles.name, 'USER'));
+    const created = await tx.insert(users).values({
+      email: validatedData.email, passwordHash, isGuest: false,
+    }).onConflictDoNothing({ target: users.email }).returning({
+      id: users.id, email: users.email, isGuest: users.isGuest, mustChangePassword: users.mustChangePassword,
     });
-
-  // Assign USER role
-  await AuthService.assignRole(newUser[0].id, 'USER');
+    if (created.length) await tx.insert(userRoles).values({ userId: created[0].id, roleId: role.id });
+    return created;
+  });
+  if (!newUser.length) return res.status(400).json({ success: false, error: 'User already exists with this email' });
 
   // Get user roles for response
-  const userRoles = await AuthService.getUserRoles(newUser[0].id);
+  const assignedRoles = await AuthService.getUserRoles(newUser[0].id);
 
   const token = generateToken(newUser[0].id);
 
@@ -87,7 +83,7 @@ router.post('/register', asyncHandler(async (req, res) => {
       user: {
         id: newUser[0].id,
         email: newUser[0].email,
-        roles: userRoles.map(r => r.name).map(normalizeRole),
+        roles: assignedRoles.map(r => r.name).map(normalizeRole),
         isGuest: newUser[0].isGuest,
         mustChangePassword: newUser[0].mustChangePassword,
       },

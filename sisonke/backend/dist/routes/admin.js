@@ -395,6 +395,10 @@ router.post('/counselor-cases/:id/assign', auth_1.dashboardAccess, (0, errorHand
     if (!canReassign) {
         return res.status(403).json({ success: false, error: 'You cannot reassign this case' });
     }
+    const targetRoles = (await authService_1.AuthService.getUserRoles(counselorId)).map(r => (0, auth_1.normalizeRole)(r.name));
+    if (!targetRoles.includes('counselor')) {
+        return res.status(400).json({ success: false, error: 'Cases can only be assigned to counselors' });
+    }
     const [updated] = await db_1.db.update(schema_1.counselorCases).set({
         counselorId,
         status: 'assigned',
@@ -532,6 +536,9 @@ router.get('/counselor-cases/:id/messages', auth_1.dashboardAccess, (0, errorHan
     const [existing] = await db_1.db.select().from(schema_1.counselorCases).where((0, drizzle_orm_1.eq)(schema_1.counselorCases.id, req.params.id)).limit(1);
     if (!existing)
         return res.status(404).json({ success: false, error: 'Case not found' });
+    if (!canSeePrivateCase(req.user, existing)) {
+        return res.status(403).json({ success: false, error: 'Only the assigned counselor can access case messages' });
+    }
     const messages = await db_1.db
         .select()
         .from(schema_1.counselingMessages)
@@ -543,6 +550,9 @@ router.post('/counselor-cases/:id/messages', auth_1.dashboardAccess, (0, errorHa
     const [existing] = await db_1.db.select().from(schema_1.counselorCases).where((0, drizzle_orm_1.eq)(schema_1.counselorCases.id, req.params.id)).limit(1);
     if (!existing)
         return res.status(404).json({ success: false, error: 'Case not found' });
+    if (!canSeePrivateCase(req.user, existing)) {
+        return res.status(403).json({ success: false, error: 'Only the assigned counselor can access case messages' });
+    }
     const content = String(req.body.content || '').trim();
     const messageType = String(req.body.messageType || 'text');
     const mediaUrl = req.body.mediaUrl ? String(req.body.mediaUrl) : undefined;

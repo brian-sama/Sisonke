@@ -18,8 +18,8 @@ class AppConstants {
   static const String deviceIdKey = 'device_id';
   
   // App Configuration
-  static const String appName = 'Sisonke';
-  static const String appVersion = '1.0.0';
+  static const String appName = 'Serevo';
+  static const String appVersion = '1.0.2';
   static const bool isDebugMode = kDebugMode;
   
   // Resource Categories
