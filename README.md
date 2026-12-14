@@ -1,4 +1,8 @@
-# Sisonke Community Collective & Mutual Aid Network
+# Serevo
+
+Read [the revision and test guide](SEREVO-START-HERE.md) first. Historical project documentation follows.
+
+# Serevo Community Collective & Mutual Aid Network
 
 [![Category: FinTech & Social Impact / Community Co-op](https://img.shields.io/badge/Category-FinTech%20&%20Social%20Impact%20%20%20Community%20Co-op-blue.svg)](#)
 [![Framework: Python Microservice](https://img.shields.io/badge/Framework-Python%20Microservice-61DAFB.svg)](#)
@@ -39,7 +43,7 @@ A grassroots economic solidarity and collective mutual-aid platform designed to 
 ## 📂 Project Architecture & Directory Structure
 
 ```text
-Sisonke/
+Serevo/
 ├── src/
 ├── public/
 ├── package.json
@@ -75,37 +79,37 @@ Sisonke/
 ## ⚙️ Data Architecture & Backend Services
 
 ### 🗄️ Database Schemas & Migrations
-- `sisonke\backend\src\db\migrations\0000_gray_yellowjacket.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0001_connected_systems.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0002_admin_controls.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0003_multi_role_users.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0004_user_password_controls.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0005_lively_preak.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0006_counselor_case_flow.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0007_counselor_operations.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0008_case_escalated_status.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0009_user_profile_fields.sql`: Database structural definitions, table schemas, and relational constraints.
-- `sisonke\backend\src\db\migrations\0010_role_access_tables.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0000_gray_yellowjacket.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0001_connected_systems.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0002_admin_controls.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0003_multi_role_users.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0004_user_password_controls.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0005_lively_preak.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0006_counselor_case_flow.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0007_counselor_operations.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0008_case_escalated_status.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0009_user_profile_fields.sql`: Database structural definitions, table schemas, and relational constraints.
+- `serevo\backend\src\db\migrations\0010_role_access_tables.sql`: Database structural definitions, table schemas, and relational constraints.
 
 ### 🔌 API & Integration Layer
-- `sisonke-admin-dashboard\src\lib\api.ts`: Handles business logic, network requests, validation, and third-party integrations.
-- `sisonke\backend\src\services\anthropicService.ts`: Handles business logic, network requests, validation, and third-party integrations.
-- `sisonke\backend\src\services\auditService.ts`: Handles business logic, network requests, validation, and third-party integrations.
-- `sisonke\backend\src\services\authService.ts`: Handles business logic, network requests, validation, and third-party integrations.
-- `sisonke\backend\src\services\geminiService.ts`: Handles business logic, network requests, validation, and third-party integrations.
-- `sisonke\backend\src\services\ollamaService.ts`: Handles business logic, network requests, validation, and third-party integrations.
-- `sisonke\backend\src\services\qaService.ts`: Handles business logic, network requests, validation, and third-party integrations.
-- `sisonke\backend\src\services\ragService.ts`: Handles business logic, network requests, validation, and third-party integrations.
+- `serevo-admin-dashboard\src\lib\api.ts`: Handles business logic, network requests, validation, and third-party integrations.
+- `serevo\backend\src\services\anthropicService.ts`: Handles business logic, network requests, validation, and third-party integrations.
+- `serevo\backend\src\services\auditService.ts`: Handles business logic, network requests, validation, and third-party integrations.
+- `serevo\backend\src\services\authService.ts`: Handles business logic, network requests, validation, and third-party integrations.
+- `serevo\backend\src\services\geminiService.ts`: Handles business logic, network requests, validation, and third-party integrations.
+- `serevo\backend\src\services\ollamaService.ts`: Handles business logic, network requests, validation, and third-party integrations.
+- `serevo\backend\src\services\qaService.ts`: Handles business logic, network requests, validation, and third-party integrations.
+- `serevo\backend\src\services\ragService.ts`: Handles business logic, network requests, validation, and third-party integrations.
 
 ### 🐍 Python Backend Modules
-- `sisonke\ios\Flutter\ephemeral\flutter_lldb_helper.py`: Backend service execution, data processing, or test validation harness.
-- `sisonke_health\bot\__init__.py`: Backend service execution, data processing, or test validation harness.
-- `sisonke_health\bot\admin.py`: Backend service execution, data processing, or test validation harness.
-- `sisonke_health\bot\apps.py`: Backend service execution, data processing, or test validation harness.
-- `sisonke_health\bot\migrations\0001_initial.py`: Backend service execution, data processing, or test validation harness.
-- `sisonke_health\bot\migrations\__init__.py`: Backend service execution, data processing, or test validation harness.
-- `sisonke_health\bot\models.py`: Backend service execution, data processing, or test validation harness.
-- `sisonke_health\bot\urls.py`: Backend service execution, data processing, or test validation harness.
+- `serevo\ios\Flutter\ephemeral\flutter_lldb_helper.py`: Backend service execution, data processing, or test validation harness.
+- `serevo_health\bot\__init__.py`: Backend service execution, data processing, or test validation harness.
+- `serevo_health\bot\admin.py`: Backend service execution, data processing, or test validation harness.
+- `serevo_health\bot\apps.py`: Backend service execution, data processing, or test validation harness.
+- `serevo_health\bot\migrations\0001_initial.py`: Backend service execution, data processing, or test validation harness.
+- `serevo_health\bot\migrations\__init__.py`: Backend service execution, data processing, or test validation harness.
+- `serevo_health\bot\models.py`: Backend service execution, data processing, or test validation harness.
+- `serevo_health\bot\urls.py`: Backend service execution, data processing, or test validation harness.
 
 ## 🚀 Getting Started & Local Setup
 
@@ -120,7 +124,7 @@ Ensure you have the following prerequisites installed on your system:
 
 ```bash
 git clone <repository-url>
-cd Sisonke
+cd Serevo
 ```
 
 ### 2. Install Project Dependencies

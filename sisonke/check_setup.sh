@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Sisonke Setup & Migration Checklist
+# Serevo Setup & Migration Checklist
 # Run this to verify your setup is ready
 
 set -e
 
-echo "🔍 Sisonke Setup Verification"
+echo "🔍 Serevo Setup Verification"
 echo "=============================="
 echo ""
 

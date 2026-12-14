@@ -1,6 +1,6 @@
-# Sisonke Backend API
+# Serevo Backend API
 
-A lightweight Express.js API for the Sisonke Wellness App, focused on mental health, SRHR, and emergency support for young people in Zimbabwe.
+A lightweight Express.js API for the Serevo Wellness App, focused on mental health, SRHR, and emergency support for young people in Zimbabwe.
 
 ## Tech Stack
 

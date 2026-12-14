@@ -1,4 +1,4 @@
-# 📋 Sisonke MVP - Quick Decision Template
+# 📋 Serevo MVP - Quick Decision Template
 
 **Copy this, fill it in, and reply to proceed with Phase 2**
 
@@ -203,7 +203,7 @@ Discreet design:
   [App should look like it's "hiding"? Yes/No]
 
 Icon:
-  [Should hide the name "Sisonke" or be obvious?]
+  [Should hide the name "Serevo" or be obvious?]
 ```
 
 ### 13. Legal

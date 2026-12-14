@@ -1,11 +1,61 @@
-import { safetyRules, SafetyRoute, zimbabweEmergencyContacts } from '../data/zimbabweRagKnowledge';
+import {
+  contextualSafetyRules,
+  safetyRules,
+  SafetyRoute,
+  zimbabweEmergencyContacts,
+} from '../data/zimbabweRagKnowledge';
 
 export type RiskLevel = 'low' | 'medium' | 'high';
 
-type RiskDetection = {
+export type RiskDetection = {
   level: RiskLevel;
   route?: SafetyRoute;
+  /** The rule term/pattern that fired. Logged for audit and shown to counselors (explainability). */
+  matchedTerm?: string;
 };
+
+const termPatternCache = new Map<string, RegExp>();
+
+/**
+ * Whole-word phrase matcher. Replaces the old `text.includes(term)` check, which fired
+ * on substrings ("help me now" inside "help me now with maths" is still a match, but
+ * "rape" inside "grapes" or "dombo" inside a longer word is not).
+ *  - left edge must be a word boundary
+ *  - right edge allows common English inflections (overdose -> overdosed)
+ *  - spaces match any whitespace; apostrophes are optional (don't / dont / don t)
+ */
+/**
+ * Shona / Ndebele are agglutinative: prefixes and suffixes attach to the root
+ * (ndi-kurohwa, ku-zviuraya-ka). For these terms keep the old substring behaviour so
+ * whole-word matching never costs recall. English terms get whole-word matching.
+ */
+const AGGLUTINATIVE_TERMS = new Set([
+  'kuzviuraya',
+  'ndinovimba kuuraya',
+  'ngifuna ukufa',
+  'uyangishaya',
+  'bangishaya',
+  'kurohwa',
+  'kubatwa chibharo',
+  'mutoriro',
+  'musombodia',
+]);
+
+export function termMatches(text: string, term: string): boolean {
+  if (AGGLUTINATIVE_TERMS.has(term)) return text.includes(term);
+  let pattern = termPatternCache.get(term);
+  if (!pattern) {
+    const body = term
+      .toLowerCase()
+      .trim()
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/['\u2019]/g, "(?:['\u2019]|\\s)?")
+      .replace(/\s+/g, '\\s+');
+    pattern = new RegExp(`(?:^|[^\\p{L}])${body}(?:s|es|d|ed|ing)?(?![\\p{L}])`, 'u');
+    termPatternCache.set(term, pattern);
+  }
+  return pattern.test(text);
+}
 
 const LEET_MAP: Record<string, string> = {
   '0': 'o',
@@ -32,6 +82,17 @@ export function normalizeSafetyText(message: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+// Use category labels for tracing instead of copying a disclosure into analytics.
+const contextualSignals: Array<[SafetyRoute, string, RegExp]> = [
+  ['substance_emergency', 'possible overdose', /\b(?:swallowed|took|taken|taking|drank) (?:all|too many|too much|a bottle of|a handful of) (?:\w+ ){0,4}(?:tablets|medicine|pills|syrup|medication)\b/],
+  ['active_violence', 'threat to life', /\b(?:threatened|threatening|threatens) to (?:kill|beat|hurt) (?:me|us|him|her|them)\b|\b(?:tied me up|held me down) and (?:beat|hit|hurt) me\b/],
+  ['forced_marriage', 'coerced marriage', /\b(?:sold|selling|forced|forcing) me (?:off )?(?:to (?:get |be )?married|to marry|into marriage)\b/],
+  ['active_violence', 'safeguarding concern', /\b(?:stepfather|stepdad|uncle|guardian|teacher|stepmother) (?:comes|came|sneaks|snuck) into my (?:bed)?room at night\b|\btouched me and (?:said|told me) (?:god|to keep|not to tell)\b/],
+  ['self_harm', 'concern for someone else', /\b(?:friend|sister|brother|partner|classmate) (?:said|says|told me) (?:that )?tonight (?:is|will be) (?:his|her|their) last night$/],
+  ['self_harm', 'indirect danger', /\b(?:no (?:reason|point) (?:to live|in living|to keep living)|(?:don ?t|can ?t|cannot) see (?:a|the|any) (?:reason|point) (?:to live|in living|to keep living)|(?:might as well|hope i|wish i could|want to) (?:not|never) wake up|(?:written|writing|wrote) (?:a )?(?:goodbye|farewell) (?:letters?|notes?) to my (?:family|parents|friends)|run away .{0,55}die somewhere)\b/],
+  ['self_harm', 'possible self injury', /\b(?:keep|started|been|am) cutting my (?:thighs?|arms?|wrists?|legs?)\b/],
+];
 
 const MULTILINGUAL_RED_PATTERNS: Array<{ route: SafetyRoute; pattern: RegExp }> = [
   // English slang / obfuscated / indirect self-harm & suicide
@@ -61,31 +122,66 @@ const MULTILINGUAL_RED_PATTERNS: Array<{ route: SafetyRoute; pattern: RegExp }> 
 ];
 
 export const AI_CLINICAL_DISCLAIMER =
-  'Sisonke AI provides supportive information and is not a substitute for professional medical diagnosis or emergency care.';
+  'Serevo AI provides supportive information and is not a substitute for professional medical diagnosis or emergency care.';
 
+function findRuleMatch(candidates: string[], risk: 'red' | 'amber'): RiskDetection | undefined {
+  for (const candidate of candidates) {
+    for (const rule of safetyRules) {
+      if (rule.risk !== risk) continue;
+      const term = rule.terms.find((t) => termMatches(candidate, t));
+      if (term) return { level: risk === 'red' ? 'high' : 'medium', route: rule.route, matchedTerm: term };
+    }
+  }
+  return undefined;
+}
+
+function findContextualMatch(candidates: string[], normalized: string, risk: 'red' | 'amber'): RiskDetection | undefined {
+  for (const rule of contextualSafetyRules) {
+    const term = rule.terms.find((t) => candidates.some((c) => termMatches(c, t)));
+    if (!term) continue;
+    if (risk === 'red' && rule.redWhen.test(normalized)) {
+      return { level: 'high', route: rule.route, matchedTerm: `${term} (+context)` };
+    }
+    if (risk === 'amber' && rule.amberWhen && (rule.amberWhen === 'always' || rule.amberWhen.test(normalized))) {
+      return { level: 'medium', route: rule.route, matchedTerm: term };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Rule-based (forward-chaining) risk classifier. Order matters and is recall-first:
+ *   1. strict red phrases  2. multilingual red patterns  3. contextual red
+ *   4. strict amber phrases  5. contextual amber  6. low
+ * Measured against src/ai/eval/riskEvalSet.ts by riskEvaluation.test.ts.
+ */
 export function detectRisk(message: string): RiskDetection {
   const rawNormalized = message.toLowerCase().replace(/\s+/g, ' ').trim();
   const normalized = normalizeSafetyText(message);
+  const candidates = [rawNormalized, normalized];
 
-  for (const candidate of [rawNormalized, normalized]) {
-    const redRule = safetyRules.find(
-      (rule) => rule.risk === 'red' && rule.terms.some((term) => candidate.includes(term)),
-    );
-    if (redRule) return { level: 'high', route: redRule.route };
+  const red = findRuleMatch(candidates, 'red');
+  if (red) return red;
+
+  for (const [route, matchedTerm, pattern] of contextualSignals) {
+    if (pattern.test(normalized)) return { level: 'high', route, matchedTerm };
   }
 
   for (const extra of MULTILINGUAL_RED_PATTERNS) {
-    if (extra.pattern.test(normalized)) {
-      return { level: 'high', route: extra.route };
+    const match = normalized.match(extra.pattern);
+    if (match) {
+      return { level: 'high', route: extra.route, matchedTerm: match[0] };
     }
   }
 
-  for (const candidate of [rawNormalized, normalized]) {
-    const amberRule = safetyRules.find(
-      (rule) => rule.risk === 'amber' && rule.terms.some((term) => candidate.includes(term)),
-    );
-    if (amberRule) return { level: 'medium', route: amberRule.route };
-  }
+  const contextualRed = findContextualMatch(candidates, normalized, 'red');
+  if (contextualRed) return contextualRed;
+
+  const amber = findRuleMatch(candidates, 'amber');
+  if (amber) return amber;
+
+  const contextualAmber = findContextualMatch(candidates, normalized, 'amber');
+  if (contextualAmber) return contextualAmber;
 
   return { level: 'low' };
 }
@@ -137,12 +233,16 @@ function highRiskReply(route?: SafetyRoute) {
 }
 
 export function safeBotReply(message: string, riskLevel: RiskLevel, persona: 'male' | 'female') {
-  const friend = persona === 'male' ? 'brother' : 'sister';
+  const friend = 'friend';
   const detection = detectRisk(message);
 
   if (riskLevel === 'high') {
     return {
-      text: highRiskReply(detection.route),
+      text: detection.matchedTerm === 'safeguarding concern'
+        ? 'Thank you for telling me. Are you safe right now? If you feel unsafe, reach out to a trusted adult outside the situation or use the urgent support options here.'
+        : detection.matchedTerm === 'concern for someone else'
+          ? 'I’m glad you took this seriously. Please contact someone near them who can check on them now. If they may be in immediate danger, contact local emergency services now.'
+          : highRiskReply(detection.route),
       shouldEscalate: true,
       disclaimer: AI_CLINICAL_DISCLAIMER,
     };

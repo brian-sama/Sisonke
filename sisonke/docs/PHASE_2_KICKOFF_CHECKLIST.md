@@ -1,4 +1,4 @@
-# ✅ SISONKE APP - PHASE 2 KICKOFF CHECKLIST
+# ✅ SEREVO APP - PHASE 2 KICKOFF CHECKLIST
 
 **Date:** April 27, 2026  
 **Status:** Ready to start Phase 2  

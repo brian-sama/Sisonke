@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class CirclesScreen extends StatelessWidget {
   const CirclesScreen({super.key});
@@ -11,25 +11,25 @@ class CirclesScreen extends StatelessWidget {
       id: 'grief-loss',
       label: 'Grief & Loss',
       icon: Icons.favorite_border_rounded,
-      color: SisonkeColors.blush,
+      color: SerevoColors.blush,
     ),
     _CircleTheme(
       id: 'exam-stress',
       label: 'Exam Stress',
       icon: Icons.school_outlined,
-      color: SisonkeColors.lemon,
+      color: SerevoColors.lemon,
     ),
     _CircleTheme(
       id: 'anxiety',
       label: 'Anxiety',
       icon: Icons.air_rounded,
-      color: SisonkeColors.sky,
+      color: SerevoColors.sky,
     ),
     _CircleTheme(
       id: 'loneliness',
       label: 'Loneliness',
       icon: Icons.person_outline_rounded,
-      color: SisonkeColors.lavender,
+      color: SerevoColors.lavender,
     ),
     _CircleTheme(
       id: 'anger',
@@ -41,7 +41,7 @@ class CirclesScreen extends StatelessWidget {
       id: 'sobriety-journey',
       label: 'Sobriety Journey',
       icon: Icons.self_improvement_rounded,
-      color: SisonkeColors.mint,
+      color: SerevoColors.mint,
     ),
   ];
 
@@ -51,7 +51,7 @@ class CirclesScreen extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Ubuntu Circles'),
+      appBar: const SerevoAppBar(title: 'Ubuntu Circles'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: [
@@ -59,12 +59,12 @@ class CirclesScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF261D33) : SisonkeColors.secondaryDim,
+              color: isDark ? const Color(0xFF261D33) : SerevoColors.secondaryDim,
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
                 color: isDark
                     ? const Color(0xFF4B3463)
-                    : SisonkeColors.secondary.withValues(alpha: 0.18),
+                    : SerevoColors.secondary.withValues(alpha: 0.18),
               ),
             ),
             child: Row(
@@ -73,12 +73,12 @@ class CirclesScreen extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF3E2856) : SisonkeColors.lavender,
+                    color: isDark ? const Color(0xFF3E2856) : SerevoColors.lavender,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(
                     Icons.groups_rounded,
-                    color: isDark ? const Color(0xFFC4B5FD) : SisonkeColors.secondary,
+                    color: isDark ? const Color(0xFFC4B5FD) : SerevoColors.secondary,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -100,7 +100,7 @@ class CirclesScreen extends StatelessWidget {
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: isDark
                               ? const Color(0xFFC4B5FD)
-                              : SisonkeColors.secondary.withValues(alpha: 0.8),
+                              : SerevoColors.secondary.withValues(alpha: 0.8),
                         ),
                       ),
                     ],
@@ -139,10 +139,10 @@ class CirclesScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF2A1523) : SisonkeColors.primaryDim,
+              color: isDark ? const Color(0xFF2A1523) : SerevoColors.primaryDim,
               borderRadius: BorderRadius.circular(20),
               border: isDark
-                  ? Border.all(color: SisonkeColors.primary.withValues(alpha: 0.3))
+                  ? Border.all(color: SerevoColors.primary.withValues(alpha: 0.3))
                   : null,
             ),
             child: Row(
@@ -151,7 +151,7 @@ class CirclesScreen extends StatelessWidget {
                 Icon(
                   Icons.shield_outlined,
                   size: 18,
-                  color: isDark ? const Color(0xFFEE2B5E) : SisonkeColors.primary,
+                  color: isDark ? const Color(0xFFEE2B5E) : SerevoColors.primary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -161,7 +161,7 @@ class CirclesScreen extends StatelessWidget {
                       fontSize: 12,
                       color: isDark
                           ? const Color(0xFFFAD1E6)
-                          : SisonkeColors.primary.withValues(alpha: 0.85),
+                          : SerevoColors.primary.withValues(alpha: 0.85),
                       fontWeight: FontWeight.w600,
                     ),
                   ),

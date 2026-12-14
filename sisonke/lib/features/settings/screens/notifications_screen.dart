@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -16,7 +16,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Notifications'),
+      appBar: const SerevoAppBar(title: 'Notifications'),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _future,
         builder: (context, snapshot) {

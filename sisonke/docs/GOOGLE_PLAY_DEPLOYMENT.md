@@ -10,7 +10,7 @@ This guide details the complete end-to-end process for preparing, signing, build
 | :--- | :--- | :--- |
 | **App Title** | `Serevo` | Configured in `AndroidManifest.xml` and `main.dart` |
 | **Application ID** | `zw.org.serevo.app` | Unique store bundle ID configured in `app/build.gradle.kts` |
-| **Namespace** | `com.example.sisonke` | Internal AGP code namespace |
+| **Namespace** | `com.example.serevo` | Internal AGP code namespace |
 | **Version** | `1.0.0+1` | `1.0.0` (versionName), `1` (versionCode) in `pubspec.yaml` |
 | **Compile SDK** | `36` | Android 16 / 15 compatible |
 | **Min SDK** | `21` | Android 5.0+ |
@@ -28,7 +28,7 @@ Google Play Console requires apps to be cryptographically signed with an upload 
 Run the following command in PowerShell / Terminal:
 
 ```powershell
-keytool -genkey -v -keystore sisonke/android/upload-keystore.jks `
+keytool -genkey -v -keystore serevo/android/upload-keystore.jks `
   -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 `
   -alias upload
 ```
@@ -59,7 +59,7 @@ Google Play Console requires **Android App Bundles (.aab)** instead of APKs.
 
 ### Step 3.1: Clean and Prepare
 ```bash
-cd sisonke
+cd serevo
 flutter clean
 flutter pub get
 ```
@@ -76,7 +76,7 @@ flutter build appbundle --release --obfuscate --split-debug-info=build/app/outpu
 
 The resulting bundle is located at:
 ```text
-sisonke/build/app/outputs/bundle/release/app-release.aab
+serevo/build/app/outputs/bundle/release/app-release.aab
 ```
 
 ---

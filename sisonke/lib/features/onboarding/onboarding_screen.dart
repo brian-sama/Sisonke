@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/core/constants/app_constants.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/core/constants/app_constants.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/theme/serevo_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 /// Streamlined 3-step onboarding:
 /// 1. Nickname  2. Companion style  3. Consent + launch (lands on /home)
@@ -42,7 +42,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: isDark ? theme.scaffoldBackgroundColor : SisonkeColors.cream,
+      backgroundColor: isDark ? theme.scaffoldBackgroundColor : SerevoColors.cream,
       body: SafeArea(
         child: Stack(
           children: [
@@ -89,8 +89,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             height: 8,
                             decoration: BoxDecoration(
                               color: _currentPage == i
-                                  ? (isDark ? theme.colorScheme.primary : SisonkeColors.primary)
-                                  : (isDark ? theme.colorScheme.outlineVariant : SisonkeColors.primaryMid),
+                                  ? (isDark ? theme.colorScheme.primary : SerevoColors.primary)
+                                  : (isDark ? theme.colorScheme.outlineVariant : SerevoColors.primaryMid),
                               borderRadius: BorderRadius.circular(4),
                             ),
                           );
@@ -101,7 +101,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: [
                           if (_currentPage > 0) ...[
                             Expanded(
-                              child: SisonkeButton(
+                              child: SerevoButton(
                                 label: 'Back',
                                 buttonType: ButtonType.secondary,
                                 onPressed: () => _pageController.previousPage(
@@ -113,7 +113,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             const SizedBox(width: 12),
                           ],
                           Expanded(
-                            child: SisonkeButton(
+                            child: SerevoButton(
                               label: _currentPage == _pageCount - 1
                                   ? (_saving ? 'Starting…' : 'Begin')
                                   : 'Next',
@@ -216,8 +216,8 @@ class _NicknamePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final primaryTextColor = isDark ? theme.colorScheme.onSurface : SisonkeColors.charcoal;
-    final secondaryTextColor = isDark ? theme.colorScheme.onSurface.withValues(alpha: 0.65) : SisonkeColors.charcoal.withValues(alpha: 0.6);
+    final primaryTextColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
+    final secondaryTextColor = isDark ? theme.colorScheme.onSurface.withValues(alpha: 0.65) : SerevoColors.charcoal.withValues(alpha: 0.6);
 
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -230,7 +230,7 @@ class _NicknamePage extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w900,
-              color: isDark ? theme.colorScheme.primary : SisonkeColors.primary,
+              color: isDark ? theme.colorScheme.primary : SerevoColors.primary,
               letterSpacing: 2,
             ),
           ),
@@ -271,10 +271,10 @@ class _NicknamePage extends StatelessWidget {
               ),
               prefixIcon: Icon(
                 Icons.person_outline_rounded,
-                color: isDark ? theme.colorScheme.primary : SisonkeColors.primary,
+                color: isDark ? theme.colorScheme.primary : SerevoColors.primary,
               ),
               filled: true,
-              fillColor: isDark ? theme.colorScheme.surfaceContainerHighest : SisonkeColors.muted,
+              fillColor: isDark ? theme.colorScheme.surfaceContainerHighest : SerevoColors.muted,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(20),
                 borderSide: BorderSide.none,
@@ -288,7 +288,7 @@ class _NicknamePage extends StatelessWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(20),
                 borderSide: BorderSide(
-                  color: isDark ? theme.colorScheme.primary : SisonkeColors.primary,
+                  color: isDark ? theme.colorScheme.primary : SerevoColors.primary,
                   width: 2,
                 ),
               ),
@@ -319,8 +319,8 @@ class _CompanionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final primaryTextColor = isDark ? theme.colorScheme.onSurface : SisonkeColors.charcoal;
-    final secondaryTextColor = isDark ? theme.colorScheme.onSurface.withValues(alpha: 0.65) : SisonkeColors.charcoal.withValues(alpha: 0.6);
+    final primaryTextColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
+    final secondaryTextColor = isDark ? theme.colorScheme.onSurface.withValues(alpha: 0.65) : SerevoColors.charcoal.withValues(alpha: 0.6);
 
     const companions = [
       _Companion(
@@ -350,7 +350,7 @@ class _CompanionPage extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w900,
-              color: isDark ? theme.colorScheme.primary : SisonkeColors.primary,
+              color: isDark ? theme.colorScheme.primary : SerevoColors.primary,
               letterSpacing: 2,
             ),
           ),
@@ -394,14 +394,14 @@ class _CompanionPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
                       color: isSelected
-                          ? (isDark ? theme.colorScheme.primary : SisonkeColors.primary)
+                          ? (isDark ? theme.colorScheme.primary : SerevoColors.primary)
                           : (isDark ? theme.colorScheme.outlineVariant : Colors.transparent),
                       width: 2,
                     ),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: (isDark ? theme.colorScheme.primary : SisonkeColors.primary).withValues(alpha: 0.18),
+                              color: (isDark ? theme.colorScheme.primary : SerevoColors.primary).withValues(alpha: 0.18),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -419,7 +419,7 @@ class _CompanionPage extends StatelessWidget {
                         child: Icon(
                           c.icon,
                           size: 26,
-                          color: isDark ? theme.colorScheme.primary : SisonkeColors.charcoal,
+                          color: isDark ? theme.colorScheme.primary : SerevoColors.charcoal,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -443,7 +443,7 @@ class _CompanionPage extends StatelessWidget {
                                 fontStyle: FontStyle.italic,
                                 color: isDark
                                     ? theme.colorScheme.onSurface.withValues(alpha: 0.75)
-                                    : SisonkeColors.charcoal.withValues(alpha: 0.75),
+                                    : SerevoColors.charcoal.withValues(alpha: 0.75),
                                 height: 1.4,
                               ),
                             ),
@@ -455,7 +455,7 @@ class _CompanionPage extends StatelessWidget {
                           padding: const EdgeInsets.only(left: 8),
                           child: Icon(
                             Icons.check_circle_rounded,
-                            color: isDark ? theme.colorScheme.primary : SisonkeColors.primary,
+                            color: isDark ? theme.colorScheme.primary : SerevoColors.primary,
                             size: 26,
                           ),
                         ),
@@ -504,8 +504,8 @@ class _ConsentPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final primaryTextColor = isDark ? theme.colorScheme.onSurface : SisonkeColors.charcoal;
-    final secondaryTextColor = isDark ? theme.colorScheme.onSurface.withValues(alpha: 0.65) : SisonkeColors.charcoal.withValues(alpha: 0.6);
+    final primaryTextColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
+    final secondaryTextColor = isDark ? theme.colorScheme.onSurface.withValues(alpha: 0.65) : SerevoColors.charcoal.withValues(alpha: 0.6);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(28, 60, 28, 160),
@@ -517,7 +517,7 @@ class _ConsentPage extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w900,
-              color: isDark ? theme.colorScheme.primary : SisonkeColors.primary,
+              color: isDark ? theme.colorScheme.primary : SerevoColors.primary,
               letterSpacing: 2,
             ),
           ),
@@ -568,12 +568,12 @@ class _ConsentPage extends StatelessWidget {
                     ? (accepted
                         ? theme.colorScheme.primary.withValues(alpha: 0.20)
                         : theme.colorScheme.surfaceContainerHighest)
-                    : (accepted ? SisonkeColors.primaryDim : SisonkeColors.muted),
+                    : (accepted ? SerevoColors.primaryDim : SerevoColors.muted),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: accepted
-                      ? (isDark ? theme.colorScheme.primary : SisonkeColors.primary)
-                      : (isDark ? theme.colorScheme.outlineVariant : SisonkeColors.primaryMid),
+                      ? (isDark ? theme.colorScheme.primary : SerevoColors.primary)
+                      : (isDark ? theme.colorScheme.outlineVariant : SerevoColors.primaryMid),
                   width: accepted ? 2 : 1,
                 ),
               ),
@@ -584,8 +584,8 @@ class _ConsentPage extends StatelessWidget {
                         ? Icons.check_circle_rounded
                         : Icons.circle_outlined,
                     color: accepted
-                        ? (isDark ? theme.colorScheme.primary : SisonkeColors.primary)
-                        : (isDark ? theme.colorScheme.onSurface.withValues(alpha: 0.4) : SisonkeColors.charcoal.withValues(alpha: 0.4)),
+                        ? (isDark ? theme.colorScheme.primary : SerevoColors.primary)
+                        : (isDark ? theme.colorScheme.onSurface.withValues(alpha: 0.4) : SerevoColors.charcoal.withValues(alpha: 0.4)),
                     size: 22,
                   ),
                   const SizedBox(width: 12),
@@ -631,13 +631,13 @@ class _ConsentPoint extends StatelessWidget {
           decoration: BoxDecoration(
             color: isDark
                 ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                : SisonkeColors.primaryDim,
+                : SerevoColors.primaryDim,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
             icon,
             size: 18,
-            color: isDark ? theme.colorScheme.primary : SisonkeColors.primary,
+            color: isDark ? theme.colorScheme.primary : SerevoColors.primary,
           ),
         ),
         const SizedBox(width: 14),
@@ -650,7 +650,7 @@ class _ConsentPoint extends StatelessWidget {
                 fontSize: 14,
                 color: isDark
                     ? theme.colorScheme.onSurface.withValues(alpha: 0.85)
-                    : SisonkeColors.charcoal.withValues(alpha: 0.8),
+                    : SerevoColors.charcoal.withValues(alpha: 0.8),
                 height: 1.5,
               ),
             ),

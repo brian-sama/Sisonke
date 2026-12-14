@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class CheckInScreen extends StatelessWidget {
   const CheckInScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SisonkeScaffold(
+    return SerevoScaffold(
       title: 'Check-In',
       fallbackBackLocation: '/home',
       body: ListView(
@@ -19,7 +19,7 @@ class CheckInScreen extends StatelessWidget {
             body:
                 'Small tools for tracking, reflecting, breathing, and feeling supported.',
             icon: Icons.spa_rounded,
-            color: SisonkeColors.mint,
+            color: SerevoColors.mint,
           ),
           const SizedBox(height: 22),
           const SoftSectionHeader(
@@ -39,42 +39,42 @@ class CheckInScreen extends StatelessWidget {
                 title: 'Mood Tracker',
                 subtitle: 'Name the feeling',
                 icon: Icons.mood_rounded,
-                color: SisonkeColors.sky,
+                color: SerevoColors.sky,
                 onTap: () => context.push('/check-in/mood'),
               ),
               PastelToolCard(
                 title: 'Journal',
                 subtitle: 'Free, gratitude, worry',
                 icon: Icons.edit_note_rounded,
-                color: SisonkeColors.lemon,
+                color: SerevoColors.lemon,
                 onTap: () => context.push('/check-in/journal'),
               ),
               PastelToolCard(
                 title: '1 min Breathing',
                 subtitle: 'Slow the moment',
                 icon: Icons.self_improvement_rounded,
-                color: SisonkeColors.sage,
+                color: SerevoColors.sage,
                 onTap: () => context.push('/breathing'),
               ),
               PastelToolCard(
                 title: 'Grounding',
                 subtitle: 'Come back to now',
                 icon: Icons.landscape_rounded,
-                color: SisonkeColors.blush,
+                color: SerevoColors.blush,
                 onTap: () => context.push('/grounding'),
               ),
               PastelToolCard(
                 title: 'Goal Tracker',
                 subtitle: 'One small step',
                 icon: Icons.flag_rounded,
-                color: SisonkeColors.lavender,
+                color: SerevoColors.lavender,
                 onTap: () => context.push('/check-in/recovery'),
               ),
               PastelToolCard(
                 title: 'Serevo Friend',
                 subtitle: 'Talk it through',
                 icon: Icons.smart_toy_rounded,
-                color: SisonkeColors.clay,
+                color: SerevoColors.clay,
                 onTap: () => context.go('/e-friend'),
               ),
             ],

@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:sisonke/core/constants/app_constants.dart';
-import 'package:sisonke/features/emergency/providers/emergency_provider.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/core/constants/app_constants.dart';
+import 'package:serevo/features/emergency/providers/emergency_provider.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class SupportDirectoryScreen extends ConsumerWidget {
   const SupportDirectoryScreen({super.key});
@@ -17,7 +17,7 @@ class SupportDirectoryScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: SisonkeAppBar(
+      appBar: SerevoAppBar(
         title: 'Support',
         fallbackBackLocation: '/home',
         actions: [
@@ -444,14 +444,14 @@ class _UbuntuCirclesBanner extends StatelessWidget {
 
     final bannerBg = isDark
         ? const Color(0xFF261D33)
-        : SisonkeColors.secondaryDim;
-    final iconBg = isDark ? const Color(0xFF3E2C59) : SisonkeColors.lavender;
+        : SerevoColors.secondaryDim;
+    final iconBg = isDark ? const Color(0xFF3E2C59) : SerevoColors.lavender;
     final primaryTextColor = isDark
         ? const Color(0xFFD6C7FF)
-        : SisonkeColors.secondary;
+        : SerevoColors.secondary;
     final subtitleTextColor = isDark
         ? const Color(0xFFD6C7FF).withValues(alpha: 0.75)
-        : SisonkeColors.secondary.withValues(alpha: 0.75);
+        : SerevoColors.secondary.withValues(alpha: 0.75);
 
     return Material(
       color: bannerBg,

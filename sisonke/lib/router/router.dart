@@ -1,54 +1,54 @@
-import 'package:sisonke/features/settings/screens/programmes_screen.dart';
+import 'package:serevo/features/settings/screens/programmes_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/router/bottom_navigation_shell.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/features/onboarding/splash_screen.dart';
-import 'package:sisonke/features/onboarding/onboarding_screen.dart';
+import 'package:serevo/router/bottom_navigation_shell.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/features/onboarding/splash_screen.dart';
+import 'package:serevo/features/onboarding/onboarding_screen.dart';
 // Note: TopicSelectionScreen, AuthScreen, etc. should be moved to their features.
 // For now, I will import the ones I just moved.
-import 'package:sisonke/features/home/home_screen.dart';
-import 'package:sisonke/features/resources/screens/resources_screen.dart';
-import 'package:sisonke/features/resources/screens/resource_detail_screen.dart';
-import 'package:sisonke/features/qa/screens/qa_screen.dart';
-import 'package:sisonke/features/qa/screens/ask_question_screen.dart';
-import 'package:sisonke/features/qa/screens/question_detail_screen.dart';
-import 'package:sisonke/features/emergency/screens/emergency_toolkit_screen.dart';
-import 'package:sisonke/features/emergency/screens/safety_plan_screen.dart';
-import 'package:sisonke/features/emergency/screens/grounding_exercise_screen.dart';
-import 'package:sisonke/features/emergency/screens/breathing_exercise_screen.dart';
-import 'package:sisonke/features/checkin/screens/check_in_screen.dart';
-import 'package:sisonke/features/checkin/screens/mood_tracker_screen.dart';
-import 'package:sisonke/features/checkin/screens/mood_checkin_screen.dart';
-import 'package:sisonke/features/checkin/screens/journal_screen.dart';
-import 'package:sisonke/features/checkin/screens/journal_entry_screen.dart';
-import 'package:sisonke/features/checkin/screens/sobriety_tracker_screen.dart';
-import 'package:sisonke/features/support/screens/support_directory_screen.dart';
-import 'package:sisonke/features/support/screens/bookmarks_screen.dart';
-import 'package:sisonke/features/settings/screens/settings_screen.dart';
-import 'package:sisonke/features/settings/screens/privacy_center_screen.dart';
-import 'package:sisonke/features/efriend/screens/efriend_screen.dart';
-import 'package:sisonke/features/community/screens/community_feed_screen.dart';
-import 'package:sisonke/features/counselor/screens/talk_to_counselor_screen.dart';
-import 'package:sisonke/features/counselor/screens/case_chat_screen.dart';
-import 'package:sisonke/features/counselor/screens/counselor_flow_screens.dart';
-import 'package:sisonke/features/counselor/screens/counselor_mobile_workspace_screen.dart';
-import 'package:sisonke/features/settings/screens/profile_safety_screen.dart';
-import 'package:sisonke/features/crisis/screens/crisis_pathway_screen.dart';
-import 'package:sisonke/features/circles/screens/circles_screen.dart';
-import 'package:sisonke/features/circles/screens/circle_chat_screen.dart';
-import 'package:sisonke/features/journal/screens/voice_journal_screen.dart';
-import 'package:sisonke/features/community/screens/more_than_words_screen.dart';
+import 'package:serevo/features/home/home_screen.dart';
+import 'package:serevo/features/resources/screens/resources_screen.dart';
+import 'package:serevo/features/resources/screens/resource_detail_screen.dart';
+import 'package:serevo/features/qa/screens/qa_screen.dart';
+import 'package:serevo/features/qa/screens/ask_question_screen.dart';
+import 'package:serevo/features/qa/screens/question_detail_screen.dart';
+import 'package:serevo/features/emergency/screens/emergency_toolkit_screen.dart';
+import 'package:serevo/features/emergency/screens/safety_plan_screen.dart';
+import 'package:serevo/features/emergency/screens/grounding_exercise_screen.dart';
+import 'package:serevo/features/emergency/screens/breathing_exercise_screen.dart';
+import 'package:serevo/features/checkin/screens/check_in_screen.dart';
+import 'package:serevo/features/checkin/screens/mood_tracker_screen.dart';
+import 'package:serevo/features/checkin/screens/mood_checkin_screen.dart';
+import 'package:serevo/features/checkin/screens/journal_screen.dart';
+import 'package:serevo/features/checkin/screens/journal_entry_screen.dart';
+import 'package:serevo/features/checkin/screens/sobriety_tracker_screen.dart';
+import 'package:serevo/features/support/screens/support_directory_screen.dart';
+import 'package:serevo/features/support/screens/bookmarks_screen.dart';
+import 'package:serevo/features/settings/screens/settings_screen.dart';
+import 'package:serevo/features/settings/screens/privacy_center_screen.dart';
+import 'package:serevo/features/efriend/screens/efriend_screen.dart';
+import 'package:serevo/features/community/screens/community_feed_screen.dart';
+import 'package:serevo/features/counselor/screens/talk_to_counselor_screen.dart';
+import 'package:serevo/features/counselor/screens/case_chat_screen.dart';
+import 'package:serevo/features/counselor/screens/counselor_flow_screens.dart';
+import 'package:serevo/features/counselor/screens/counselor_mobile_workspace_screen.dart';
+import 'package:serevo/features/settings/screens/profile_safety_screen.dart';
+import 'package:serevo/features/crisis/screens/crisis_pathway_screen.dart';
+import 'package:serevo/features/circles/screens/circles_screen.dart';
+import 'package:serevo/features/circles/screens/circle_chat_screen.dart';
+import 'package:serevo/features/journal/screens/voice_journal_screen.dart';
+import 'package:serevo/features/community/screens/more_than_words_screen.dart';
 
 // Placeholder imports for remaining deleted all_screens.dart members
 // I will create these files next if they don't exist.
-import 'package:sisonke/features/auth/screens/auth_screen.dart';
-import 'package:sisonke/features/onboarding/screens/topic_selection_screen.dart';
-import 'package:sisonke/features/onboarding/screens/language_selection_screen.dart';
-import 'package:sisonke/features/settings/screens/notifications_screen.dart';
-import 'package:sisonke/features/emergency/screens/quick_exit_screen.dart';
-import 'package:sisonke/features/settings/screens/app_lock_screen.dart';
+import 'package:serevo/features/auth/screens/auth_screen.dart';
+import 'package:serevo/features/onboarding/screens/topic_selection_screen.dart';
+import 'package:serevo/features/onboarding/screens/language_selection_screen.dart';
+import 'package:serevo/features/settings/screens/notifications_screen.dart';
+import 'package:serevo/features/emergency/screens/quick_exit_screen.dart';
+import 'package:serevo/features/settings/screens/app_lock_screen.dart';
 
 Future<String?> _authRedirect(BuildContext context, GoRouterState state) async {
   const publicPaths = {

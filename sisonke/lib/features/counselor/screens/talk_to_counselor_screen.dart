@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class TalkToCounselorScreen extends StatelessWidget {
   const TalkToCounselorScreen({super.key});
@@ -12,14 +12,14 @@ class TalkToCounselorScreen extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: const SisonkeAppBar(
+      appBar: const SerevoAppBar(
         title: 'Talk to Someone',
         fallbackBackLocation: '/home',
       ),
       body: Container(
         decoration: isDark
             ? const BoxDecoration(color: Color(0xFF14110E))
-            : const BoxDecoration(gradient: SisonkeColors.forestBreeze),
+            : const BoxDecoration(gradient: SerevoColors.forestBreeze),
         child: ListView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/core/services/api_service.dart';
+import 'package:serevo/core/services/api_service.dart';
 
 class ProgrammesScreen extends StatefulWidget {
   const ProgrammesScreen({super.key});

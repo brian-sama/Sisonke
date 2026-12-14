@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.generateLocalChatReply = generateLocalChatReply;
 const defaultBaseUrl = 'http://127.0.0.1:11434';
-const defaultModel = 'qwen2.5:1.5b';
+const defaultModel = 'qwen3.5:4b-q4_K_M';
 async function generateLocalChatReply(input) {
     if (process.env.LOCAL_AI_ENABLED !== 'true')
         return undefined;

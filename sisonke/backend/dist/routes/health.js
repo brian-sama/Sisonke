@@ -38,7 +38,7 @@ router.get('/', (0, errorHandler_1.asyncHandler)(async (req, res) => {
 router.get('/status', (0, errorHandler_1.asyncHandler)(async (req, res) => {
     res.json({
         success: true,
-        api: 'Sisonke Wellness API',
+        api: 'Serevo Wellness API',
         version: '1.0.0',
         environment: process.env.NODE_ENV || 'development',
         endpoints: {

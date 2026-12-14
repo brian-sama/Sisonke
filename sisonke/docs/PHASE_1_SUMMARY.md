@@ -1,4 +1,4 @@
-# 🎉 Sisonke App - Phase 1 Complete Summary
+# 🎉 Serevo App - Phase 1 Complete Summary
 
 ## What You Now Have
 
@@ -23,12 +23,12 @@ A **production-ready foundation** for your 25+ screen wellness application with:
 
 ✅ REUSABLE WIDGETS (7 Types)
    ├─ EmergencyHelpButton - Red SOS button
-   ├─ SisonkeAppBar - Branded header
-   ├─ SisonkeButton - 4 button styles
-   ├─ SisonkeCard - Content containers
-   ├─ SisonkeTextField - Input fields
+   ├─ SerevoAppBar - Branded header
+   ├─ SerevoButton - 4 button styles
+   ├─ SerevoCard - Content containers
+   ├─ SerevoTextField - Input fields
    ├─ ResourceCard - Content cards
-   └─ SisonkeDialogs - Dialogs & sheets
+   └─ SerevoDialogs - Dialogs & sheets
 
 ✅ STATE MANAGEMENT (6 Providers)
    ├─ app_preferences - Theme, language, lock
@@ -68,7 +68,7 @@ A **production-ready foundation** for your 25+ screen wellness application with:
 ## 📁 Project Structure
 
 ```
-sisonke/
+serevo/
 ├── lib/
 │   ├── app/
 │   │   ├── core/providers/         ✅ 6 Provider files
@@ -223,8 +223,8 @@ If you're joining the project:
 3. Use in screens: `ref.watch(yourProvider)`
 
 ### Use a widget
-1. Import: `import 'package:sisonke/shared/widgets/index.dart';`
-2. Use: `SisonkeButton(...)`
+1. Import: `import 'package:serevo/shared/widgets/index.dart';`
+2. Use: `SerevoButton(...)`
 3. See: QUICK_REFERENCE.md for all examples
 
 ---
@@ -307,7 +307,7 @@ flutter run
 
 ## 🏁 Summary
 
-You have a **complete, scalable, production-ready foundation** for the Sisonke wellness app.
+You have a **complete, scalable, production-ready foundation** for the Serevo wellness app.
 
 - ✅ All 25+ screens are wired and routable
 - ✅ Navigation is type-safe and documented

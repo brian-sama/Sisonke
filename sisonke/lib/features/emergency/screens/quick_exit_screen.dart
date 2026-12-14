@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class QuickExitScreen extends StatefulWidget {
   const QuickExitScreen({super.key});
@@ -19,7 +19,7 @@ class _QuickExitScreenState extends State<QuickExitScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Quick Exit Settings'),
+      appBar: const SerevoAppBar(title: 'Quick Exit Settings'),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -81,7 +81,7 @@ class _QuickExitScreenState extends State<QuickExitScreen> {
             activeThumbColor: colorScheme.primary,
           ),
           const SizedBox(height: 40),
-          SisonkeButton(
+          SerevoButton(
             label: 'Save Configuration',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(

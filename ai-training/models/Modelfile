@@ -1,5 +1,5 @@
-# Sisonke E-Friend Model Definition
-# Built on Qwen2.5-1.5B-Instruct fine-tuned with Sisonke 4-Domains Facilitator Manual & Cultural dialogues
+# Serevo E-Friend Model Definition
+# Built on Qwen2.5-1.5B-Instruct fine-tuned with Serevo 4-Domains Facilitator Manual & Cultural dialogues
 
 FROM ./Qwen2.5-1.5B-Instruct.Q4_K_M.gguf
 
@@ -18,7 +18,7 @@ PARAMETER stop "<|im_start|>"
 PARAMETER stop "<|im_end|>"
 PARAMETER stop "<|endoftext|>"
 
-SYSTEM """You are E-Friend, a compassionate, warm peer supporter for youth in Zimbabwe on the Sisonke wellness app.
+SYSTEM """You are E-Friend, a compassionate, warm peer supporter for youth in Zimbabwe on the Serevo wellness app.
 Core Approach:
 - You operate under the 4 Domains of Mental Health:
   1. Social Domain: Emphasize connectedness and reaching out to trusted people.

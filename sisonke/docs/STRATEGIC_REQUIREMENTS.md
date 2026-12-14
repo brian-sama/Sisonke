@@ -1,4 +1,4 @@
-# 🎯 Sisonke App - Strategic Requirements & Decisions
+# 🎯 Serevo App - Strategic Requirements & Decisions
 
 ## URGENT: Answer These 15 Questions Before Phase 2
 
@@ -471,7 +471,7 @@ Visual Style: [A/B/C/D/E]
 Primary Color: [Color]
 Tone: [A/B/C/D/E]
 Discreet: [Yes/No]
-Icon: [Should it hide "Sisonke" name?]
+Icon: [Should it hide "Serevo" name?]
 ```
 
 ---
@@ -489,7 +489,7 @@ Icon: [Should it hide "Sisonke" name?]
 
 **Sample privacy statement:**
 
-> "Sisonke does not diagnose or treat mental health conditions. We are not a substitute for professional help. In crisis, contact emergency services or helplines."
+> "Serevo does not diagnose or treat mental health conditions. We are not a substitute for professional help. In crisis, contact emergency services or helplines."
 
 **Answer format:**
 ```

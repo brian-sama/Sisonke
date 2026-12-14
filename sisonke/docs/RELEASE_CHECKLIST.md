@@ -1,4 +1,4 @@
-# 🚀 Sisonke Release Checklist
+# 🚀 Serevo Release Checklist
 
 ## 🔐 Security & Privacy
 - [x] AES-256 Encryption for Local Journaling.

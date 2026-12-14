@@ -1,7 +1,7 @@
-# Sisonke - Neon Database Setup & Migration Guide
+# Serevo - Neon Database Setup & Migration Guide
 
 ## Overview
-Sisonke now uses **Neon Postgres for everything** including authentication, user data, and content. Database migrations are automatically run on app startup via the `MigrationRunner`.
+Serevo now uses **Neon Postgres for everything** including authentication, user data, and content. Database migrations are automatically run on app startup via the `MigrationRunner`.
 
 ## Prerequisites
 - ✅ Neon account and connection string (you have this)

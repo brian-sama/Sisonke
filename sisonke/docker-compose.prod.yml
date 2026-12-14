@@ -3,8 +3,8 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-sisonke}
-      POSTGRES_USER: ${POSTGRES_USER:-sisonke}
+      POSTGRES_DB: ${POSTGRES_DB:-serevo}
+      POSTGRES_USER: ${POSTGRES_USER:-serevo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -23,7 +23,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-sisonke}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-sisonke}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-serevo}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-serevo}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
     command: ["npm", "run", "db:migrate"]
 
@@ -48,23 +48,23 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3001
-      DATABASE_URL: postgresql://${POSTGRES_USER:-sisonke}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-sisonke}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-serevo}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-serevo}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      FRONTEND_URL: https://sisonke.mmpzmne.co.zw,http://sisonke.mmpzmne.co.zw
+      FRONTEND_URL: https://serevo.mmpzmne.co.zw,http://serevo.mmpzmne.co.zw
       RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
       RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-300}
       LOCAL_AI_ENABLED: ${LOCAL_AI_ENABLED:-true}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
-      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen2.5:1.5b}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen3.5:4b-q4_K_M}
       OLLAMA_HEALTH_TIMEOUT_MS: ${OLLAMA_HEALTH_TIMEOUT_MS:-1500}
-      AI_PRIMARY_PROVIDER: ${AI_PRIMARY_PROVIDER:-anthropic}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-20000}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-3-5-haiku-20241022}
       ANTHROPIC_TIMEOUT_MS: ${ANTHROPIC_TIMEOUT_MS:-10000}
-      EXTERNAL_AI_FALLBACK_ENABLED: ${EXTERNAL_AI_FALLBACK_ENABLED:-true}
+      EXTERNAL_AI_FALLBACK_ENABLED: ${EXTERNAL_AI_FALLBACK_ENABLED:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       GEMINI_BASE_URL: ${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta}
@@ -75,6 +75,10 @@ services:
 
   ollama:
     image: ollama/ollama:latest
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "2"
     restart: unless-stopped
     volumes:
       - ollama_data:/root/.ollama
@@ -84,7 +88,7 @@ services:
   admin:
     build:
       context: ..
-      dockerfile: sisonke/Dockerfile.admin
+      dockerfile: serevo/Dockerfile.admin
       args:
         VITE_API_BASE_URL: /api
     restart: unless-stopped

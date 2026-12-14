@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:sisonke/shared/models/recovery_tracker.dart';
-import 'package:sisonke/features/checkin/providers/recovery_provider.dart';
-import 'package:sisonke/core/constants/app_constants.dart';
+import 'package:serevo/shared/models/recovery_tracker.dart';
+import 'package:serevo/features/checkin/providers/recovery_provider.dart';
+import 'package:serevo/core/constants/app_constants.dart';
 
 class SobrietyTrackerScreen extends ConsumerWidget {
   const SobrietyTrackerScreen({super.key});

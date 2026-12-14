@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/core/services/chat_service.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/core/services/chat_service.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class LiveChatScreen extends ConsumerStatefulWidget {
   final String caseId;
@@ -98,7 +98,7 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SisonkeAppBar(
+      appBar: SerevoAppBar(
         title: widget.title,
         actions: [
           if (_isConnected)

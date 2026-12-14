@@ -1,8 +1,8 @@
-# Sisonke App - Implementation Guide
+# Serevo App - Implementation Guide
 
 ## Phase 1: Foundation & Infrastructure ✅ COMPLETE
 
-This document outlines the complete structure of the Sisonke wellness app and next steps for development.
+This document outlines the complete structure of the Serevo wellness app and next steps for development.
 
 ### What Has Been Built
 
@@ -19,11 +19,11 @@ This document outlines the complete structure of the Sisonke wellness app and ne
 
 #### 2. **Reusable Widgets** (`lib/shared/widgets/`)
 - `emergency_help_button.dart` - Floating button available on all screens
-- `sisonke_app_bar.dart` - Custom app bar with consistent styling
-- `sisonke_button.dart` - Unified button component (primary, secondary, text, danger)
-- `sisonke_card.dart` - Custom card widget + ResourceCard + specialized cards
-- `sisonke_text_field.dart` - Custom text field with icons and validation
-- `sisonke_dialogs.dart` - Dialog helper functions (confirm, info, sheets, snackbars)
+- `serevo_app_bar.dart` - Custom app bar with consistent styling
+- `serevo_button.dart` - Unified button component (primary, secondary, text, danger)
+- `serevo_card.dart` - Custom card widget + ResourceCard + specialized cards
+- `serevo_text_field.dart` - Custom text field with icons and validation
+- `serevo_dialogs.dart` - Dialog helper functions (confirm, info, sheets, snackbars)
 - `index.dart` - Barrel export
 
 #### 3. **State Management Providers** (`lib/app/core/providers/`)
@@ -75,7 +75,7 @@ This document outlines the complete structure of the Sisonke wellness app and ne
 #### Navigation Tabs
 ```
 🏠 Home                  - Dashboard with quick actions
-💬 Talk                  - SisonkeFriend conversation
+💬 Talk                  - SerevoFriend conversation
 😊 Check-in              - Mood, journal, and recovery
 🤝 Support               - Community and counselor support
 ```

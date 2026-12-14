@@ -1,7 +1,7 @@
 {
-  "name": "sisonke-backend",
+  "name": "serevo-backend",
   "version": "1.0.0",
-  "description": "Sisonke Wellness App Backend API",
+  "description": "Serevo Wellness App Backend API",
   "main": "dist/index.js",
   "scripts": {
     "dev": "npx tsx watch src/index.ts",
@@ -28,7 +28,7 @@
     "srhr",
     "zimbabwe"
   ],
-  "author": "Sisonke Team",
+  "author": "Serevo Team",
   "license": "MIT",
   "dependencies": {
     "@langchain/core": "^1.1.44",

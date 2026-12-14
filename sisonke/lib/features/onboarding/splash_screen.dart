@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/core/constants/app_constants.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/core/services/security_service.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/core/constants/app_constants.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/core/services/security_service.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -52,7 +52,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
     return Scaffold(
       backgroundColor:
-          isDark ? theme.scaffoldBackgroundColor : SisonkeColors.cream,
+          isDark ? theme.scaffoldBackgroundColor : SerevoColors.cream,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -65,7 +65,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: SisonkeColors.primary.withValues(
+                    color: SerevoColors.primary.withValues(
                       alpha: isDark ? 0.3 : 0.12,
                     ),
                     blurRadius: 28,
@@ -82,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   errorBuilder: (context, error, stackTrace) => const Icon(
                     Icons.health_and_safety_rounded,
                     size: 56,
-                    color: SisonkeColors.primary,
+                    color: SerevoColors.primary,
                   ),
                 ),
               ),
@@ -94,7 +94,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 fontSize: 32,
                 fontWeight: FontWeight.w900,
                 letterSpacing: -0.5,
-                color: isDark ? Colors.white : SisonkeColors.serevoText,
+                color: isDark ? Colors.white : SerevoColors.serevoText,
               ),
             ),
             const SizedBox(height: 8),
@@ -106,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 letterSpacing: 0.2,
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.7)
-                    : SisonkeColors.charcoalSoft,
+                    : SerevoColors.charcoalSoft,
               ),
             ),
             const SizedBox(height: 48),
@@ -116,7 +116,7 @@ class _SplashScreenState extends State<SplashScreen> {
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  isDark ? theme.colorScheme.primary : SisonkeColors.primary,
+                  isDark ? theme.colorScheme.primary : SerevoColors.primary,
                 ),
               ),
             ),

@@ -1,4 +1,4 @@
-import 'package:sisonke/shared/models/mood.dart';
+import 'package:serevo/shared/models/mood.dart';
 
 class TriggerStat {
   final String tag;

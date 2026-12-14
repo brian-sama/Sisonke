@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class CrisisPathwayScreen extends StatefulWidget {
   const CrisisPathwayScreen({super.key});
@@ -47,7 +47,7 @@ class _CrisisPathwayScreenState extends State<CrisisPathwayScreen> {
                   end: Alignment.bottomCenter,
                   colors: [Color(0xFF10131C), Color(0xFF261820)],
                 )
-              : SisonkeColors.pastelSunset,
+              : SerevoColors.pastelSunset,
         ),
         child: SafeArea(
           child: Column(
@@ -63,7 +63,7 @@ class _CrisisPathwayScreenState extends State<CrisisPathwayScreen> {
                         const SizedBox(width: 40),
                         const Icon(
                           Icons.favorite_rounded,
-                          color: SisonkeColors.accent,
+                          color: SerevoColors.accent,
                           size: 28,
                         ),
                         IconButton(
@@ -149,12 +149,12 @@ class _CrisisPathwayScreenState extends State<CrisisPathwayScreen> {
                         icon: const Icon(
                           Icons.call_rounded,
                           size: 18,
-                          color: SisonkeColors.danger,
+                          color: SerevoColors.danger,
                         ),
                         label: const Text(
                           'Call emergency services',
                           style: TextStyle(
-                            color: SisonkeColors.danger,
+                            color: SerevoColors.danger,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -172,7 +172,7 @@ class _CrisisPathwayScreenState extends State<CrisisPathwayScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
-                    color: SisonkeColors.charcoal.withValues(alpha: 0.5),
+                    color: SerevoColors.charcoal.withValues(alpha: 0.5),
                     fontStyle: FontStyle.italic,
                   ),
                 ),
@@ -236,7 +236,7 @@ class _StepCard extends StatelessWidget {
           color: _isActive
               ? (isDark
                     ? theme.colorScheme.primary
-                    : SisonkeColors.primary.withValues(alpha: 0.3))
+                    : SerevoColors.primary.withValues(alpha: 0.3))
               : (isDark
                     ? theme.colorScheme.outlineVariant
                     : Colors.white.withValues(alpha: 0.4)),
@@ -248,7 +248,7 @@ class _StepCard extends StatelessWidget {
                   color:
                       (isDark
                               ? theme.colorScheme.primary
-                              : SisonkeColors.primary)
+                              : SerevoColors.primary)
                           .withValues(alpha: 0.12),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
@@ -274,14 +274,14 @@ class _StepCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: _isCompleted
-                          ? SisonkeColors.success
+                          ? SerevoColors.success
                           : _isActive
                           ? (isDark
                                 ? theme.colorScheme.primary
-                                : SisonkeColors.primary)
+                                : SerevoColors.primary)
                           : (isDark
                                 ? theme.colorScheme.surfaceContainerHighest
-                                : SisonkeColors.primaryDim),
+                                : SerevoColors.primaryDim),
                     ),
                     child: Center(
                       child: _isCompleted
@@ -301,7 +301,7 @@ class _StepCard extends StatelessWidget {
                                           : Colors.white)
                                     : (isDark
                                           ? theme.colorScheme.primary
-                                          : SisonkeColors.primary),
+                                          : SerevoColors.primary),
                               ),
                             ),
                     ),
@@ -354,7 +354,7 @@ class _StepCard extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: onPrimary,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: SisonkeColors.primary,
+                          backgroundColor: SerevoColors.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
@@ -378,7 +378,7 @@ class _StepCard extends StatelessWidget {
                         child: TextButton(
                           onPressed: onSecondary,
                           style: TextButton.styleFrom(
-                            foregroundColor: SisonkeColors.primary,
+                            foregroundColor: SerevoColors.primary,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),

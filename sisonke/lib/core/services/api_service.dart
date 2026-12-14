@@ -206,6 +206,10 @@ class ApiService {
     final token = await _secureStorage.read(key: AppConstants.tokenKey);
     if (token != null && token.isNotEmpty) return;
 
+    await createGuestSession(await _guestDeviceId());
+  }
+
+  Future<String> _guestDeviceId() async {
     var deviceId = await _secureStorage.read(key: AppConstants.deviceIdKey);
     if (deviceId == null || deviceId.length < 10) {
       final suffix = Random.secure().nextInt(0x7FFFFFFF).toRadixString(16);
@@ -216,7 +220,7 @@ class ApiService {
       );
     }
 
-    await createGuestSession(deviceId);
+    return deviceId;
   }
 
   // Resource methods
@@ -474,7 +478,10 @@ class ApiService {
     try {
       final payload = <String, dynamic>{'message': message, 'persona': persona};
       if (sessionId != null) payload['sessionId'] = sessionId;
-      if (deviceId != null) payload['deviceId'] = deviceId;
+      final token = await _secureStorage.read(key: AppConstants.tokenKey);
+      if (deviceId != null || token == null || token.isEmpty) {
+        payload['deviceId'] = deviceId ?? await _guestDeviceId();
+      }
 
       final response = await _dio.post('/chatbot/message', data: payload);
 

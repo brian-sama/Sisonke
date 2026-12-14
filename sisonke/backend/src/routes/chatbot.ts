@@ -5,10 +5,10 @@ import { z } from 'zod';
 import { optionalAuth } from '../middleware/auth';
 import { asyncHandler } from '../middleware/errorHandler';
 import { ChatbotMessageSchema } from '../types';
-import { detectRiskLevel, safeBotReply } from '../services/riskService';
+import { detectRiskLevel, RiskLevel, safeBotReply } from '../services/riskService';
 import { SocketService } from '../services/socketService';
 import { Router } from 'express';
-import { invokeSisonkeGraph } from '../ai/graph';
+import { buildDecisionTrace, invokeSerevoGraph } from '../ai/graph';
 
 const router = Router();
 
@@ -33,15 +33,16 @@ router.post('/message', asyncHandler(async (req, res) => {
       : undefined;
   }
 
+  // Read existing session first so we never downgrade a prior high-risk latch.
   const [session] = input.sessionId
     ? await db
-      .update(chatbotSessions)
-      .set({ riskLevel, updatedAt: new Date() })
+      .select()
+      .from(chatbotSessions)
       .where(and(
         eq(chatbotSessions.id, input.sessionId),
         sessionOwnerFilter!,
       ))
-      .returning()
+      .limit(1)
     : await db.insert(chatbotSessions).values({
       userId: req.user?.id,
       deviceId: input.deviceId,
@@ -54,13 +55,16 @@ router.post('/message', asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, error: 'Chat session not found.' });
   }
 
-  // Fetch history BEFORE inserting current message to keep history clean for the AI
+  const priorSessionRisk = (session.riskLevel as RiskLevel | null) || undefined;
+
+  // Fetch recent history (10 messages ~= 5 user/bot turns) BEFORE inserting current message
+  // so session-level risk belief has the full 5-user-turn window.
   const history = await db
     .select()
     .from(chatbotMessages)
     .where(eq(chatbotMessages.sessionId, session.id))
     .orderBy(desc(chatbotMessages.createdAt))
-    .limit(5);
+    .limit(10);
 
   const formattedHistory = history
     .reverse()
@@ -73,48 +77,63 @@ router.post('/message', asyncHandler(async (req, res) => {
     riskLevel,
   });
 
-  const fallbackReply = safeBotReply(input.message, riskLevel, input.persona);
-
-  const graphResult = await invokeSisonkeGraph({
+  const graphResult = await invokeSerevoGraph({
     userId: req.user?.id,
     deviceId: input.deviceId,
     sessionId: session.id,
     message: input.message,
     persona: input.persona,
-    riskLevel,
+    riskLevel: priorSessionRisk,
     turnsElapsed: history.length,
     history: formattedHistory,
   });
 
   const finalRiskLevel = graphResult.riskLevel || riskLevel;
+  const fallbackReply = safeBotReply(input.message, finalRiskLevel, input.persona);
+  const decisionTrace = buildDecisionTrace(graphResult);
+
+  // Persist the updated session risk level (monotonic latch enforced by safetyNode).
+  await db
+    .update(chatbotSessions)
+    .set({ riskLevel: finalRiskLevel, updatedAt: new Date() })
+    .where(eq(chatbotSessions.id, session.id));
+
   const reply = {
     ...fallbackReply,
     text: graphResult.response || fallbackReply.text,
   };
-  let caseId: string | undefined;
+  let caseId: string | undefined = session.escalatedCaseId || undefined;
 
   if (finalRiskLevel === 'high') {
-    const [createdCase] = await db.insert(counselorCases).values({
-      userId: req.user?.id,
-      issueCategory: 'High-risk chatbot escalation',
-      status: 'escalated',
-      riskLevel: 'high',
-      source: 'chatbot',
-      summary: (graphResult.handoffSummary || input.message).slice(0, 2000),
-      updatedAt: new Date(),
-    }).returning();
-    caseId = createdCase.id;
-    await db
-      .update(chatbotSessions)
-      .set({ escalatedCaseId: caseId, updatedAt: new Date() })
-      .where(eq(chatbotSessions.id, session.id));
+    if (!caseId) {
+      const [createdCase] = await db.insert(counselorCases).values({
+        userId: req.user?.id,
+        issueCategory: graphResult.escalationReason === 'sustained_amber_distress'
+          ? 'Sustained distress chatbot escalation'
+          : 'High-risk chatbot escalation',
+        status: 'escalated',
+        riskLevel: 'high',
+        source: 'chatbot',
+        summary: (graphResult.handoffSummary || input.message).slice(0, 2000),
+        updatedAt: new Date(),
+      }).returning();
+      caseId = createdCase.id;
+      await db
+        .update(chatbotSessions)
+        .set({ escalatedCaseId: caseId, updatedAt: new Date() })
+        .where(eq(chatbotSessions.id, session.id));
+    } else if (graphResult.handoffSummary) {
+      await db
+        .update(counselorCases)
+        .set({ summary: graphResult.handoffSummary.slice(0, 2000), updatedAt: new Date() })
+        .where(eq(counselorCases.id, caseId));
+    }
     await db.insert(analyticsEvents).values({
       event: 'counselor_escalated',
       category: 'chatbot',
       metadata: {
-        riskLevel: finalRiskLevel,
-        conversationState: graphResult.conversationState,
-        emotion: graphResult.detectedPrimaryEmotion,
+        ...decisionTrace,
+        caseId,
       },
     });
     SocketService.broadcastDashboardUpdate({ type: 'counselor_case', action: 'escalated' });
@@ -132,12 +151,11 @@ router.post('/message', asyncHandler(async (req, res) => {
     category: finalRiskLevel,
     metadata: {
       persona: input.persona,
-      conversationState: graphResult.conversationState,
+      ...decisionTrace,
+      // Keep legacy keys alongside trace fields for existing dashboard queries
       emotion: graphResult.detectedPrimaryEmotion,
-      intent: graphResult.detectedIntent,
-      localExpressions: graphResult.matchedLocalExpressions?.map((item) => item.phrase) || [],
+      localExpressions: decisionTrace.matchedLocalExpressions,
       aiProvider: graphResult.aiProvider || 'rules',
-      fallbackReason: graphResult.fallbackReason,
     },
   });
   

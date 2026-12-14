@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/core/exceptions/api_exception.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/core/exceptions/api_exception.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -31,7 +31,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SisonkeScaffold(
+    return SerevoScaffold(
       title: _registering ? 'Create personal account' : 'Sign in',
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -45,7 +45,7 @@ class _AuthScreenState extends State<AuthScreen> {
             body:
                 'Use Serevo independently. Joining an organisation programme is optional.',
             icon: Icons.lock_open_rounded,
-            color: SisonkeColors.mint,
+            color: SerevoColors.mint,
           ),
           const SizedBox(height: 20),
           TextField(

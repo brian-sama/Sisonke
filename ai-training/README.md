@@ -1,6 +1,6 @@
-# 🇿🇼 Sisonke AI Model Training Pipeline
+# 🇿🇼 Serevo AI Model Training Pipeline
 
-This directory contains the automated pipeline for training and fine-tuning the **Sisonke E-Friend** youth peer support model.
+This directory contains the automated pipeline for training and fine-tuning the **Serevo E-Friend** youth peer support model.
 
 ---
 
@@ -15,7 +15,7 @@ ai-training/
 │   ├── download_datasets.py # Pulls datasets from Hugging Face
 │   └── prepare_training_data.py # Filters clinical talk & injects Zim context
 ├── notebooks/
-│   └── sisonke_efriend_qlora_colab.ipynb # Free Google Colab T4 GPU fine-tuning notebook
+│   └── serevo_efriend_qlora_colab.ipynb # Free Google Colab T4 GPU fine-tuning notebook
 ├── models/
 │   └── Modelfile.template   # Ollama Modelfile configuration for the exported GGUF
 └── README.md
@@ -30,23 +30,23 @@ ai-training/
 ai-training\.venv\Scripts\python ai-training\scripts\generate_synthetic_data.py   # synthetic SFT/DPO + held-out eval prompts
 ai-training\.venv\Scripts\python ai-training\scripts\build_dataset.py             # merges all sources + filters
 ```
-Outputs in `ai-training/data/processed/`: `sisonke_train.jsonl`, `sisonke_val.jsonl`, `sisonke_dpo.jsonl`, `build_report.json`.
+Outputs in `ai-training/data/processed/`: `serevo_train.jsonl`, `serevo_val.jsonl`, `serevo_dpo.jsonl`, `build_report.json`.
 Held-out test prompts live in `ai-training/data/eval/` and are never trained on. Add your own reviewed conversations as ChatML `.jsonl` in `ai-training/data/custom/`.
 
 > Synthetic data and Shona/Ndebele phrases must be reviewed by native speakers and a clinician before training.
 
 ### 2. Fine-Tune on Google Colab (Free T4 GPU)
 1. Go to [Google Colab](https://colab.research.google.com/) and click **Upload Notebook**.
-2. Select `ai-training/notebooks/sisonke_efriend_qlora_colab.ipynb` (regenerate with `scripts/build_notebook.py`).
+2. Select `ai-training/notebooks/serevo_efriend_qlora_colab.ipynb` (regenerate with `scripts/build_notebook.py`).
 3. Set runtime to **T4 GPU**.
-4. Run all cells. Upload `sisonke_train.jsonl`, `sisonke_val.jsonl` and `sisonke_dpo.jsonl` when prompted.
+4. Run all cells. Upload `serevo_train.jsonl`, `serevo_val.jsonl` and `serevo_dpo.jsonl` when prompted.
 5. Set `RUN_DPO = False` in Step 0 to export an SFT-only model for A/B comparison.
 6. Colab exports a `.gguf` and downloads it.
 
 ### 2b. Evaluate on held-out prompts
 ```powershell
 ai-training\.venv\Scripts\python ai-training\scripts\evaluate_model.py --model qwen2.5:1.5b --out base
-ai-training\.venv\Scripts\python ai-training\scripts\evaluate_model.py --model sisonke-friend
+ai-training\.venv\Scripts\python ai-training\scripts\evaluate_model.py --model serevo-friend
 ```
 Automatic checks only (length, no diagnosis, crisis hand-off, no invented numbers). Any failing crisis prompt blocks release.
 
@@ -54,8 +54,8 @@ Automatic checks only (length, no diagnosis, crisis hand-off, no invented number
 1. Move the downloaded `.gguf` file into `ai-training/models/`.
 2. In `ai-training/models/`, run:
    ```bash
-   ollama create sisonke-friend -f Modelfile.template
-   ollama run sisonke-friend "I am stressed about my exam results."
+   ollama create serevo-friend -f Modelfile.template
+   ollama run serevo-friend "I am stressed about my exam results."
    ```
 
 ### 4. Deploy to Production VPS
@@ -65,15 +65,15 @@ Automatic checks only (length, no diagnosis, crisis hand-off, no invented number
    ```
 2. Copy the `.gguf` and `Modelfile` to your VPS (`scp` or `rsync`):
    ```bash
-   scp sisonke-efriend-1.5b-Q4_K_M.gguf Modelfile user@vps-ip:/opt/sisonke-models/
+   scp serevo-efriend-1.5b-Q4_K_M.gguf Modelfile user@vps-ip:/opt/serevo-models/
    ```
 3. Create the model on the VPS:
    ```bash
-   ollama create sisonke-friend -f Modelfile
+   ollama create serevo-friend -f Modelfile
    ```
 4. Update your backend `.env`:
    ```env
    LOCAL_AI_ENABLED=true
    OLLAMA_BASE_URL=http://localhost:11434
-   OLLAMA_CHAT_MODEL=sisonke-friend
+   OLLAMA_CHAT_MODEL=serevo-friend
    ```

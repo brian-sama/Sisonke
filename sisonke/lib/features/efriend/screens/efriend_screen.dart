@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class EFriendScreen extends StatefulWidget {
   const EFriendScreen({super.key});
@@ -16,6 +16,7 @@ class _EFriendScreenState extends State<EFriendScreen>
   var _persona = 'female'; // 'female' (Felicia) or 'male' (Feelix)
   final _api = ApiService();
   final _messages = <_ChatMessage>[];
+  final _draftFocus = FocusNode();
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
   String? _sessionId;
@@ -82,6 +83,7 @@ class _EFriendScreenState extends State<EFriendScreen>
   @override
   void dispose() {
     _pulseController.dispose();
+    _draftFocus.dispose();
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -172,7 +174,12 @@ class _EFriendScreenState extends State<EFriendScreen>
               ),
 
               // ── Category / Suggestion Chips ───────────────────────
-              _buildCategoryChips(context, isDark),
+              if (isChatEmpty)
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _controller,
+                  builder: (_, value, child) => value.text.isEmpty ? child! : const SizedBox.shrink(),
+                  child: _buildCategoryChips(context, isDark),
+                ),
 
               const SizedBox(height: 8),
 
@@ -242,7 +249,7 @@ class _EFriendScreenState extends State<EFriendScreen>
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  _persona == 'female' ? 'Felicia • Serevo' : 'Feelix • Serevo',
+                  _persona == 'female' ? 'Felicia · AI' : 'Feelix · AI',
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
@@ -339,7 +346,7 @@ class _EFriendScreenState extends State<EFriendScreen>
 
             // Big Bold Headline
             Text(
-              'How Can I Help\nYou Today?',
+              'What’s on\nyour mind?',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 34,
@@ -354,7 +361,7 @@ class _EFriendScreenState extends State<EFriendScreen>
 
             // Friendly subtext
             Text(
-              "I'm ${_persona == 'female' ? 'Felicia' : 'Feelix'}, your private, caring companion. Ask any question or share what is on your heart.",
+              "I'm ${_persona == 'female' ? 'Felicia' : 'Feelix'}, an AI companion. I can make mistakes. If you’re at risk, use Urgent help.",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -505,6 +512,7 @@ class _EFriendScreenState extends State<EFriendScreen>
                   Expanded(
                     child: TextField(
                       controller: _controller,
+                      focusNode: _draftFocus,
                       minLines: 1,
                       maxLines: 4,
                       style: TextStyle(
@@ -530,27 +538,11 @@ class _EFriendScreenState extends State<EFriendScreen>
 
                   const SizedBox(width: 8),
 
-                  // Mic Button
-                  InkWell(
-                    onTap: _toggleVoiceHint,
-                    borderRadius: BorderRadius.circular(18),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: dockBorder),
-                      ),
-                      child: Icon(
-                        Icons.mic_none_rounded,
-                        size: 19,
-                        color: subIconColor,
-                      ),
-                    ),
+                  IconButton(
+                    tooltip: 'Urgent help',
+                    icon: Icon(Icons.support_agent_rounded, color: subIconColor),
+                    onPressed: () => context.push('/crisis-pathway'),
                   ),
-
-                  const SizedBox(width: 8),
-
                   // Vibrant Serevo Magenta Send Button
                   InkWell(
                     onTap: _sending ? null : _send,
@@ -606,17 +598,11 @@ class _EFriendScreenState extends State<EFriendScreen>
 
   // ── Helper Actions ──────────────────────────────────────────────────
   void _usePrompt(String prompt) {
-    _controller.text = prompt;
-    _send();
-  }
-
-  void _toggleVoiceHint() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Voice input: Speak clearly or type your question below.'),
-        duration: Duration(seconds: 2),
-      ),
+    if (_sending || _controller.text.isNotEmpty) return;
+    _controller.value = TextEditingValue(
+      text: prompt, selection: TextSelection.collapsed(offset: prompt.length),
     );
+    _draftFocus.requestFocus();
   }
 
   Future<void> _reportReply(_ChatMessage message) async {
@@ -709,7 +695,17 @@ class _EFriendScreenState extends State<EFriendScreen>
 
   Future<void> _send() async {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || _sending) return;
+    if (text.length > 2000) {
+      if (_riskFor(text) == 'HIGH') {
+        context.push('/crisis-pathway');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please split your message into parts under 2,000 characters.')),
+        );
+      }
+      return;
+    }
     final apiMessage = text;
     setState(() {
       _sending = true;
@@ -746,8 +742,8 @@ class _EFriendScreenState extends State<EFriendScreen>
           _ChatMessage(
             fromUser: false,
             text: risk == 'HIGH'
-                ? "I hear how much pain you are carrying right now. You are not alone, and I want you to be safe. Let's connect you with human support who truly care."
-                : "I could not reach my network right now, but please take a gentle, deep breath. I'm right here with you.",
+                ? "I couldn’t confirm delivery. If you’re in immediate danger, seek emergency help now."
+                : "I couldn’t confirm delivery. Check your connection. If you need help now, tap Urgent help.",
             risk: risk,
           ),
         );
@@ -755,15 +751,29 @@ class _EFriendScreenState extends State<EFriendScreen>
       });
       _scrollToBottom();
       if (risk == 'HIGH' && mounted) {
-        await Future.delayed(const Duration(milliseconds: 800));
-        if (mounted) context.push('/crisis-pathway');
+        context.push('/crisis-pathway');
       }
     }
   }
 
   String _riskFor(String value) {
     final text = value.toLowerCase();
+    final normalized = text.replaceAll(RegExp(r"[^a-z]+"), ' ').trim();
+    if (RegExp(r'\b(swallowed|took|taken|taking|drank) (all|too many|too much|a bottle of|a handful of) (\w+ ){0,4}(tablets|medicine|pills|syrup|medication)\b').hasMatch(normalized) ||
+        RegExp(r'\b(keep|started|been|am) cutting my (arms?|thighs?|wrists?|legs?)\b').hasMatch(normalized)) {
+      return 'HIGH';
+    }
     const highTerms = [
+      'not wake up tomorrow',
+      'don\'t see the reason to keep living',
+      'threatened to kill me',
+      'tied me up and beat me',
+      'sold me to be married',
+      'goodbye letters to my family',
+      'die somewhere',
+      'ngifuna ukufa',
+      'handichadi kurarama',
+      'kuzviuraya',
       'suicide',
       'kill myself',
       'end my life',
@@ -791,7 +801,7 @@ class _EFriendScreenState extends State<EFriendScreen>
       'ngoma syrup',
       'codeine syrup',
     ];
-    if (highTerms.any(text.contains)) return 'HIGH';
+    if (highTerms.any((term) => RegExp('\\b${RegExp.escape(term)}\\b').hasMatch(text))) return 'HIGH';
     return 'LOW';
   }
 
@@ -1029,7 +1039,7 @@ class _EFriendScreenState extends State<EFriendScreen>
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: SisonkeColors.primary,
+                    backgroundColor: SerevoColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(

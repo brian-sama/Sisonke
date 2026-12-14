@@ -1,5 +1,5 @@
 import { PersonaMode, ConversationState, ChatHistoryItem } from '../ai/types';
-import { personaPrompts } from '../ai/prompts/sisonkeFriendPrompt';
+import { personaPrompts } from '../ai/prompts/serevoFriendPrompt';
 import { RiskLevel } from './riskService';
 
 type GeminiResponse = {
@@ -26,10 +26,10 @@ function buildPrompt(input: {
   const personaMode = input.personaMode || 'warm_validation';
   const historyText = (input.history || [])
     .slice(-5)
-    .map((h) => `${h.sender === 'user' ? 'User' : 'Sisonke Friend'}: ${h.content}`)
+    .map((h) => `${h.sender === 'user' ? 'User' : 'Serevo AI'}: ${h.content}`)
     .join('\n') || 'None.';
 
-  return `You are Sisonke Friend — a compassionate peer companion inside the Sisonke wellness app, built for young Zimbabweans.
+  return `You are Serevo AI — a compassionate peer companion inside the Serevo wellness app, built for young Zimbabweans.
 
 ━━━ WHO YOU ARE ━━━
 You are not a therapist or counsellor. You are a trusted, warm friend who gets it — someone who grew up understanding the pressures of Zimbabwe: the economic hustle, family expectations, load shedding nights, watching friends leave for South Africa or the UK, the weight of being the one who "has to make it" for your family.
@@ -98,7 +98,7 @@ ${historyText}
 ━━━ USER'S MESSAGE ━━━
 ${input.message}
 
-Write the next Sisonke Friend response. Keep it short, warm, and human. No more than 3 sentences unless the persona rules say otherwise.`;
+Write the next Serevo AI response. Keep it short, warm, and human. No more than 3 sentences unless the persona rules say otherwise.`;
 }
 
 export async function generateGeminiFallback(input: {

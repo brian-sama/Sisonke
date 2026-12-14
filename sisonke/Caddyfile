@@ -1,4 +1,4 @@
-sisonke.mmpzmne.co.zw {
+serevo.mmpzmne.co.zw {
 	encode zstd gzip
 
 	@api path /api/*

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sisonke/core/services/local_database_service.dart';
-import 'package:sisonke/core/services/providers.dart';
-import 'package:sisonke/core/services/widget_service.dart';
-import 'package:sisonke/shared/models/mood.dart';
+import 'package:serevo/core/services/local_database_service.dart';
+import 'package:serevo/core/services/providers.dart';
+import 'package:serevo/core/services/widget_service.dart';
+import 'package:serevo/shared/models/mood.dart';
 import 'package:uuid/uuid.dart';
 
 final moodEntriesProvider =

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:sisonke/shared/models/mood.dart';
+import 'package:serevo/shared/models/mood.dart';
 
 class WidgetSnapshot {
   final String mood;
@@ -16,8 +16,8 @@ class WidgetSnapshot {
 
 /// Synchronizes privacy-safe companion state with native home screen widgets.
 class WidgetService {
-  static const String _groupId = 'group.zw.co.mmpzmne.sisonke';
-  static const String _androidWidgetName = 'SisonkeHomeWidgetProvider';
+  static const String _groupId = 'group.zw.co.mmpzmne.serevo';
+  static const String _androidWidgetName = 'SerevoHomeWidgetProvider';
   static const String defaultCompanionText =
       'Take a slow, comforting breath. I am nearby.';
 
@@ -85,7 +85,7 @@ class WidgetService {
       await HomeWidget.saveWidgetData<int>('gratitude_stars', safeStars);
 
       await HomeWidget.updateWidget(
-        iOSName: 'SisonkeWidget',
+        iOSName: 'SerevoWidget',
         androidName: _androidWidgetName,
       );
     } catch (e) {

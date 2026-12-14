@@ -21,4 +21,4 @@
 
 # HomeWidget
 -keep class es.antonborri.home_widget.** { *; }
--keep class com.example.sisonke.SisonkeHomeWidgetProvider { *; }
+-keep class com.example.serevo.SerevoHomeWidgetProvider { *; }

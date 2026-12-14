@@ -1,4 +1,4 @@
-import 'package:sisonke/shared/models/resource.dart';
+import 'package:serevo/shared/models/resource.dart';
 
 /// Represents an anonymous question/answer
 class Question {

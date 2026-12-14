@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import { z } from 'zod';
 import { count, desc, eq, gte, isNull, sql, and } from 'drizzle-orm';
 import { db } from '../db';
 import { AuthService } from '../services/authService';
@@ -35,7 +36,8 @@ import {
   UpdateResourceSchema,
 } from '../types';
 import { detectRisk } from '../services/riskService';
-import { goldFaqCards, safetyRules } from '../data/zimbabweRagKnowledge';
+import { buildDpoPair } from '../ai/dpoFeedback';
+import { contextualSafetyRules, goldFaqCards, safetyRules } from '../data/zimbabweRagKnowledge';
 import { SocketService } from '../services/socketService';
 
 const router = Router();
@@ -710,7 +712,14 @@ router.get('/safety-rules', dashboardAccess, asyncHandler(async (_req, res) => {
         ? 'Stop normal AI response. Show local emergency contacts and route to a human supporter immediately.'
         : 'Offer grounding, check safety, and suggest human support if distress continues.',
       active: true,
-    })),
+    })).concat(contextualSafetyRules.map((rule, index) => ({
+      id: `${rule.route}-ctx-${index}`,
+      route: rule.route,
+      risk: 'red' as const,
+      terms: rule.terms,
+      responseTemplate: `Context-dependent: ${rule.description}`,
+      active: true,
+    }))),
   });
 }));
 
@@ -723,7 +732,44 @@ router.post('/safety-rules/test', dashboardAccess, asyncHandler(async (req, res)
       detected: detection.level === 'high',
       riskLevel: detection.level,
       route: detection.route,
-      rule: detection.route ? { route: detection.route } : null,
+      matchedTerm: detection.matchedTerm,
+      rule: detection.route ? { route: detection.route, matchedTerm: detection.matchedTerm } : null,
+    },
+  });
+}));
+
+const DpoFeedbackSchema = z.object({
+  userMessage: z.string().min(1).max(2000),
+  rejectedReply: z.string().min(1).max(2000),
+  chosenReply: z.string().min(1).max(2000),
+  reason: z.string().max(100).optional(),
+  reportId: z.string().uuid().optional(),
+});
+
+// Critic -> Learning Element: turns a reviewed AI failure + counselor correction into a PII-free DPO pair.
+router.post('/ai-feedback/dpo-pair', requireRoles(['admin', 'super-admin', 'system-admin', 'moderator', 'counselor']), asyncHandler(async (req, res) => {
+  const input = DpoFeedbackSchema.parse(req.body);
+  const built = buildDpoPair(input);
+  if (!built.ok) {
+    return res.status(400).json({ success: false, error: built.error });
+  }
+
+  await db.insert(auditLogs).values({
+    actorId: req.user?.id,
+    action: 'dpo_pair_created',
+    entityType: 'ai_feedback',
+    entityId: input.reportId,
+    metadata: {
+      reason: input.reason || 'review',
+      redactedKinds: built.record.redactedKinds,
+    },
+  });
+
+  res.status(201).json({
+    success: true,
+    data: {
+      record: built.record,
+      jsonl: built.jsonl,
     },
   });
 }));

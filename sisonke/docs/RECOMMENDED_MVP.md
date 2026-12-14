@@ -1,4 +1,4 @@
-# 🚀 Sisonke Phase 2 - Recommended Implementation Plan
+# 🚀 Serevo Phase 2 - Recommended Implementation Plan
 
 ## RECOMMENDED MVP CONFIGURATION
 

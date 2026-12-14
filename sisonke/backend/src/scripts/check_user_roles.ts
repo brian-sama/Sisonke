@@ -26,5 +26,5 @@ async function checkUser(email: string) {
   console.log('Roles:', rolesData.map(r => r.role.name));
 }
 
-const email = process.argv[2] || 'test@sisonke.org';
+const email = process.argv[2] || 'test@serevo.org';
 checkUser(email).catch(console.error).finally(() => process.exit());

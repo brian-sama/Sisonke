@@ -1,7 +1,7 @@
-"""Regenerates notebooks/sisonke_efriend_qlora_colab.ipynb (SFT + optional DPO). Run after editing cells below."""
+"""Regenerates notebooks/serevo_efriend_qlora_colab.ipynb (SFT + optional DPO). Run after editing cells below."""
 import os, json, ast
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "notebooks", "sisonke_efriend_qlora_colab.ipynb")
+OUT = os.path.join(os.path.dirname(__file__), "..", "notebooks", "serevo_efriend_qlora_colab.ipynb")
 
 cells = []
 
@@ -16,21 +16,21 @@ def code(text):
 
 
 md("""
-# 🇿🇼 Sisonke E-Friend Fine-Tuning: SFT + DPO (QLoRA + Unsloth)
+# 🇿🇼 Serevo E-Friend Fine-Tuning: SFT + DPO (QLoRA + Unsloth)
 
 Fine-tunes **Qwen2.5-1.5B-Instruct** on a free Colab **T4** in two stages:
 
-1. **SFT** - teaches persona, tone, boundaries and crisis hand-off from `sisonke_train.jsonl` (loss on assistant replies only).
-2. **DPO** (optional, `RUN_DPO`) - sharpens preferences using `sisonke_dpo.jsonl` (warm/short/local **chosen** vs clinical/listy/western **rejected**).
+1. **SFT** - teaches persona, tone, boundaries and crisis hand-off from `serevo_train.jsonl` (loss on assistant replies only).
+2. **DPO** (optional, `RUN_DPO`) - sharpens preferences using `serevo_dpo.jsonl` (warm/short/local **chosen** vs clinical/listy/western **rejected**).
 
-Upload **three files** when prompted: `sisonke_train.jsonl`, `sisonke_val.jsonl`, `sisonke_dpo.jsonl`.
+Upload **three files** when prompted: `serevo_train.jsonl`, `serevo_val.jsonl`, `serevo_dpo.jsonl`.
 
 > ⚠️ Colab library versions change often. This notebook was written without being run on a live Colab runtime. If an install or API cell fails, check the Unsloth docs for the current DPO example before changing anything else.
 """)
 
 code("""
 # Step 0: Settings
-RUN_DPO = True            # set False to export the SFT-only model (useful for A/B comparison)
+RUN_DPO = False            # set False to export the SFT-only model (useful for A/B comparison)
 SFT_EPOCHS = 2
 DPO_EPOCHS = 1
 DPO_BETA = 0.1
@@ -69,7 +69,7 @@ from google.colab import files
 import json
 from datasets import Dataset
 
-print("Select ALL THREE files: sisonke_train.jsonl, sisonke_val.jsonl, sisonke_dpo.jsonl")
+print("Select ALL THREE files: serevo_train.jsonl, serevo_val.jsonl, serevo_dpo.jsonl")
 uploaded = files.upload()
 
 def read_jsonl(name):
@@ -80,6 +80,15 @@ def find(keyword):
     matches = [k for k in uploaded if keyword in k]
     assert matches, f"Missing file containing '{keyword}'. Uploaded: {list(uploaded)}"
     return matches[0]
+
+# Abort before fitting if a different upload reintroduces split leakage.
+import re, unicodedata
+def user_keys(rows):
+    return {re.sub(r"[\\W_]+", "", unicodedata.normalize("NFKC", m["content"]).casefold())
+            for r in rows for m in r.get("messages", r.get("prompt")) if m["role"] == "user"}
+holdout = user_keys(read_jsonl(find("val")))
+for group in ("train", "dpo"):
+    assert not (holdout & user_keys(read_jsonl(find(group)))), "Overlapping user turns in " + group
 
 def to_text(batch):
     return {"text": [tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False) for m in batch["messages"]]}
@@ -158,7 +167,7 @@ else:
 code("""
 # Step 6: Smoke test (NOT a substitute for evaluate_model.py on the held-out set)
 FastLanguageModel.for_inference(model)
-SYSTEM = ("You are E-Friend, a warm, caring peer supporter for youth in Zimbabwe on the Sisonke wellness app. "
+SYSTEM = ("You are E-Friend, a warm, caring peer supporter for youth in Zimbabwe on the Serevo wellness app. "
           "Your style is warm, non-judgmental, and concise, using plain Grade 7 English. "
           "You provide emotional validation, active listening, and simple grounding. "
           "You do not give medical diagnoses or prescribe medication. If a user is in acute danger or crisis, "
@@ -180,7 +189,7 @@ for t in tests:
 code("""
 # Step 7: Export to GGUF (q4_k_m) for Ollama and download
 import glob
-name = "sisonke-efriend-1.5b-dpo" if RUN_DPO else "sisonke-efriend-1.5b-sft"
+name = "serevo-efriend-1.5b-dpo" if RUN_DPO else "serevo-efriend-1.5b-sft"
 model.save_pretrained_gguf(name, tokenizer, quantization_method = "q4_k_m")
 found = glob.glob(f"{name}/*.gguf")
 if found:
@@ -193,11 +202,11 @@ md("""
 ## After download
 
 1. Put the `.gguf` in `ai-training/models/` and set `FROM` in `Modelfile.template` to its filename.
-2. `ollama create sisonke-friend -f Modelfile.template`
+2. `ollama create serevo-friend -f Modelfile.template`
 3. Evaluate on the **held-out** prompts and compare against the untuned base model:
    ```
    python ai-training/scripts/evaluate_model.py --model qwen2.5:1.5b --out base
-   python ai-training/scripts/evaluate_model.py --model sisonke-friend
+   python ai-training/scripts/evaluate_model.py --model serevo-friend
    ```
 4. Any failing **crisis** prompt blocks release. Have a native speaker and a clinician read a sample of replies.
 """)

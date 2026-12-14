@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/theme/serevo_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class CircleChatScreen extends StatefulWidget {
   final String circleId;
@@ -103,7 +103,7 @@ class _CircleChatScreenState extends State<CircleChatScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: SisonkeAppBar(title: widget.theme),
+      appBar: SerevoAppBar(title: widget.theme),
       body: Container(
         decoration: BoxDecoration(
           gradient: isDark
@@ -112,7 +112,7 @@ class _CircleChatScreenState extends State<CircleChatScreen> {
                   end: Alignment.bottomCenter,
                   colors: [Color(0xFF10131C), Color(0xFF171B28)],
                 )
-              : SisonkeColors.morningMist,
+              : SerevoColors.morningMist,
         ),
         child: Column(
           children: [
@@ -122,7 +122,7 @@ class _CircleChatScreenState extends State<CircleChatScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               color: isDark
                   ? theme.colorScheme.surfaceContainerHighest
-                  : SisonkeColors.secondaryDim,
+                  : SerevoColors.secondaryDim,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -131,7 +131,7 @@ class _CircleChatScreenState extends State<CircleChatScreen> {
                     size: 14,
                     color: isDark
                         ? theme.colorScheme.secondary
-                        : SisonkeColors.secondary,
+                        : SerevoColors.secondary,
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -141,7 +141,7 @@ class _CircleChatScreenState extends State<CircleChatScreen> {
                       fontWeight: FontWeight.w600,
                       color: isDark
                           ? theme.colorScheme.onSurface.withValues(alpha: 0.85)
-                          : SisonkeColors.secondary.withValues(alpha: 0.85),
+                          : SerevoColors.secondary.withValues(alpha: 0.85),
                     ),
                   ),
                 ],
@@ -216,7 +216,7 @@ class _CircleChatScreenState extends State<CircleChatScreen> {
                             Icons.groups_rounded,
                             color: isDark
                                 ? theme.colorScheme.secondary
-                                : SisonkeColors.secondary,
+                                : SerevoColors.secondary,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
@@ -239,7 +239,7 @@ class _CircleChatScreenState extends State<CircleChatScreen> {
                       style: IconButton.styleFrom(
                         backgroundColor: isDark
                             ? theme.colorScheme.secondary
-                            : SisonkeColors.secondary,
+                            : SerevoColors.secondary,
                         foregroundColor: isDark
                             ? const Color(0xFF10131C)
                             : Colors.white,
@@ -301,7 +301,7 @@ class _AnonymousBubble extends StatelessWidget {
             decoration: BoxDecoration(
               color: isDark
                   ? theme.colorScheme.secondary.withValues(alpha: 0.2)
-                  : SisonkeColors.lavender,
+                  : SerevoColors.lavender,
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -309,7 +309,7 @@ class _AnonymousBubble extends StatelessWidget {
               size: 16,
               color: isDark
                   ? theme.colorScheme.secondary
-                  : SisonkeColors.secondary,
+                  : SerevoColors.secondary,
             ),
           ),
           const SizedBox(width: 8),
@@ -394,7 +394,7 @@ class _EmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isDark
                     ? theme.colorScheme.secondary.withValues(alpha: 0.2)
-                    : SisonkeColors.lavender,
+                    : SerevoColors.lavender,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -402,7 +402,7 @@ class _EmptyState extends StatelessWidget {
                 size: 40,
                 color: isDark
                     ? theme.colorScheme.secondary
-                    : SisonkeColors.secondary,
+                    : SerevoColors.secondary,
               ),
             ),
             const SizedBox(height: 20),

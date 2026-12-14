@@ -2,10 +2,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/core/constants/app_constants.dart';
-import 'package:sisonke/core/services/security_service.dart';
-import 'package:sisonke/shared/widgets/pin_keypad.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/core/constants/app_constants.dart';
+import 'package:serevo/core/services/security_service.dart';
+import 'package:serevo/shared/widgets/pin_keypad.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class PrivacyGuard extends StatefulWidget {
   final Widget child;
@@ -211,7 +211,7 @@ class _PrivacyGuardState extends State<PrivacyGuard> {
               child: Container(
                 color: isDark 
                     ? const Color(0xFF1E2221).withValues(alpha: 0.88)
-                    : SisonkeColors.cream.withValues(alpha: 0.92),
+                    : SerevoColors.cream.withValues(alpha: 0.92),
               ),
             ),
           ),
@@ -258,13 +258,13 @@ class _PrivacyGuardState extends State<PrivacyGuard> {
                             decoration: BoxDecoration(
                               color: isDark
                                   ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                                  : SisonkeColors.mint,
+                                  : SerevoColors.mint,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.spa_rounded,
                               size: 40,
-                              color: isDark ? theme.colorScheme.primary : SisonkeColors.forest,
+                              color: isDark ? theme.colorScheme.primary : SerevoColors.forest,
                             ),
                           ),
                           const SizedBox(height: 18),

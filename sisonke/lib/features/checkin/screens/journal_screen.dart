@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/features/journal/providers/journal_provider.dart';
-import 'package:sisonke/core/constants/app_constants.dart';
-import 'package:sisonke/features/checkin/screens/journal_entry_screen.dart';
-import 'package:sisonke/core/services/providers.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/features/journal/providers/journal_provider.dart';
+import 'package:serevo/core/constants/app_constants.dart';
+import 'package:serevo/features/checkin/screens/journal_entry_screen.dart';
+import 'package:serevo/core/services/providers.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class JournalScreen extends ConsumerStatefulWidget {
   const JournalScreen({super.key});
@@ -127,7 +127,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: SisonkeColors.primaryDim,
+                    color: SerevoColors.primaryDim,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -138,7 +138,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                       Text(
                         '$streak-day gratitude streak',
                         style: const TextStyle(
-                          color: SisonkeColors.primary,
+                          color: SerevoColors.primary,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
@@ -160,7 +160,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                   body:
                       'Write freely, keep gratitude, empty worries, or reflect with a prompt.',
                   icon: Icons.edit_note_rounded,
-                  color: SisonkeColors.lemon,
+                  color: SerevoColors.lemon,
                 ),
                 const SizedBox(height: 18),
                 const SoftSectionHeader(
@@ -180,37 +180,37 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                     _JournalModeCard(
                       title: 'Write Freely',
                       icon: Icons.border_color_rounded,
-                      color: SisonkeColors.sky,
+                      color: SerevoColors.sky,
                       onTap: () => _openEntry(context, mode: 'free'),
                     ),
                     _JournalModeCard(
                       title: 'Gratitude',
                       icon: Icons.favorite_rounded,
-                      color: SisonkeColors.blush,
+                      color: SerevoColors.blush,
                       onTap: () => _openEntry(context, mode: 'gratitude'),
                     ),
                     _JournalModeCard(
                       title: 'Worry Dump',
                       icon: Icons.inbox_rounded,
-                      color: SisonkeColors.mint,
+                      color: SerevoColors.mint,
                       onTap: () => _openEntry(context, mode: 'worry'),
                     ),
                     _JournalModeCard(
                       title: 'Reflect',
                       icon: Icons.lightbulb_rounded,
-                      color: SisonkeColors.lavender,
+                      color: SerevoColors.lavender,
                       onTap: () => _openEntry(context, mode: 'reflect'),
                     ),
                     _JournalModeCard(
                       title: 'Voice Journal',
                       icon: Icons.mic_rounded,
-                      color: SisonkeColors.clay,
+                      color: SerevoColors.clay,
                       onTap: () => _openEntry(context, mode: 'voice'),
                     ),
                     _JournalModeCard(
                       title: 'Treasure Box',
                       icon: Icons.emoji_events_rounded,
-                      color: SisonkeColors.sage,
+                      color: SerevoColors.sage,
                       onTap: () => _openEntry(context, mode: 'treasure'),
                     ),
                   ],

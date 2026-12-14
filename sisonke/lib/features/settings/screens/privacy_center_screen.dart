@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/shared/widgets/index.dart';
 import '../../../core/constants/app_constants.dart';
 
 class PrivacyCenterScreen extends StatelessWidget {
@@ -8,7 +8,7 @@ class PrivacyCenterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Privacy Center'),
+      appBar: const SerevoAppBar(title: 'Privacy Center'),
       body: Padding(
         padding: const EdgeInsets.all(AppConstants.spacingMedium),
         child: ListView(

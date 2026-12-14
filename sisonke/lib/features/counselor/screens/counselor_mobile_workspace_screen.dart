@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class CounselorMobileWorkspaceScreen extends StatefulWidget {
   const CounselorMobileWorkspaceScreen({super.key});
@@ -21,7 +21,7 @@ class _CounselorMobileWorkspaceScreenState
 
   @override
   Widget build(BuildContext context) {
-    return SisonkeScaffold(
+    return SerevoScaffold(
       title: 'Counselor Mode',
       actions: [
         IconButton(
@@ -40,7 +40,7 @@ class _CounselorMobileWorkspaceScreenState
               body:
                   'Manage assigned cases, replies, notes, callbacks, and escalations from this app.',
               icon: Icons.support_agent_rounded,
-              color: SisonkeColors.mint,
+              color: SerevoColors.mint,
             ),
             const SizedBox(height: 14),
             _AvailabilityCard(

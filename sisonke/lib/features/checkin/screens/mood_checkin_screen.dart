@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/shared/models/mood.dart';
-import 'package:sisonke/features/checkin/providers/mood_provider.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/shared/models/mood.dart';
+import 'package:serevo/features/checkin/providers/mood_provider.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class MoodCheckinScreen extends ConsumerStatefulWidget {
   const MoodCheckinScreen({super.key});
@@ -74,17 +74,17 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
 
     switch (_selectedMood) {
       case MoodType.great:
-        return SisonkeColors.forestBreeze;
+        return SerevoColors.forestBreeze;
       case MoodType.okay:
-        return SisonkeColors.forestBreeze;
+        return SerevoColors.forestBreeze;
       case MoodType.low:
       case MoodType.overwhelmed:
-        return SisonkeColors.morningMist;
+        return SerevoColors.morningMist;
       case MoodType.anxious:
       case MoodType.angry:
-        return SisonkeColors.pastelSunset;
+        return SerevoColors.pastelSunset;
       case null:
-        return SisonkeColors.forestBreeze;
+        return SerevoColors.forestBreeze;
     }
   }
 
@@ -134,7 +134,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
     final secondaryTextColor = theme.colorScheme.onSurface.withValues(alpha: 0.65);
 
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Daily Reflection'),
+      appBar: const SerevoAppBar(title: 'Daily Reflection'),
       body: AnimatedContainer(
         duration: const Duration(milliseconds: 600),
         decoration: BoxDecoration(gradient: _ambientGradient(context)),
@@ -436,7 +436,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              SisonkeButton(
+              SerevoButton(
                 onPressed: _saveCheckin,
                 label: 'Save My Reflection',
                 icon: Icons.check_circle_outline_rounded,

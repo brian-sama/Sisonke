@@ -1,4 +1,4 @@
-# 🚀 Sisonke - Privacy-First Health Support App
+# 🚀 Serevo - Privacy-First Health Support App
 
 A Flutter app for SRHR, mental health, and substance use support with **Neon Postgres for everything**.
 
@@ -35,8 +35,8 @@ A Flutter app for SRHR, mental health, and substance use support with **Neon Pos
 
 ### 2. Clone & Setup
 ```bash
-git clone https://github.com/brian-sama/Sisonke.git
-cd Sisonke/sisonke
+git clone https://github.com/brian-sama/Serevo.git
+cd Serevo/serevo
 flutter pub get
 ```
 
@@ -290,4 +290,4 @@ For issues:
 
 **Made with ❤️ for privacy and health**
 
-*Sisonke means "together" in Nguni languages*
+*Serevo means "together" in Nguni languages*

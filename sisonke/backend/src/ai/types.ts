@@ -1,4 +1,7 @@
 import { RiskLevel } from '../services/riskService';
+import type { SafetyRoute } from '../data/zimbabweRagKnowledge';
+import type { EscalationReason } from './sessionRisk';
+import type { EmotionDistribution } from './emotionClassifier';
 
 export type ConversationState =
   | 'INIT'
@@ -29,7 +32,7 @@ export type ChatHistoryItem = {
   content: string;
 };
 
-export type SisonkeGraphInput = {
+export type SerevoGraphInput = {
   userId?: string;
   deviceId?: string;
   sessionId?: string;
@@ -43,8 +46,44 @@ export type SisonkeGraphInput = {
   preferredName?: string;
 };
 
-export type SisonkeGraphState = SisonkeGraphInput & {
+export type RetrievedSourceSummary = {
+  id: string;
+  title: string;
+  category: string;
+  score: number;
+};
+
+/**
+ * Structured explainability (XAI) record of why the AI graph took each decision
+ * on a turn. Logged to analytics (without PII) and surfaced to counselors on handoff.
+ */
+export type DecisionTrace = {
+  riskLevel: RiskLevel;
+  riskRoute?: SafetyRoute;
+  matchedRuleTerm?: string;
+  escalationReason?: EscalationReason;
+  recentAmberCount: number;
+  sessionRiskScore: number;
+  primaryEmotion?: string;
+  emotionConfidence?: number;
+  emotionScores?: EmotionDistribution;
+  intent?: string;
+  language?: string;
+  matchedLocalExpressions: string[];
+  conversationState?: ConversationState;
+  personaMode?: PersonaMode;
+  retrievedSourceIds: string[];
+  retrievedSourceTitles: string[];
+  interventionId?: string;
+  aiProvider?: 'ollama' | 'anthropic' | 'gemini' | 'rules';
+  fallbackReason?: string;
+  piiRedactedKinds?: string[];
+};
+
+export type SerevoGraphState = SerevoGraphInput & {
   detectedPrimaryEmotion?: string;
+  emotionConfidence?: number;
+  emotionScores?: EmotionDistribution;
   detectedIntent?: string;
   detectedLanguage?: string;
   conversationState?: ConversationState;
@@ -59,4 +98,12 @@ export type SisonkeGraphState = SisonkeGraphInput & {
   safetySource?: 'rules' | 'model' | 'fallback';
   aiProvider?: 'ollama' | 'anthropic' | 'gemini' | 'rules';
   handoffSummary?: string;
+  // Session-level risk belief & XAI fields
+  riskRoute?: SafetyRoute;
+  matchedRuleTerm?: string;
+  escalationReason?: EscalationReason;
+  recentAmberCount?: number;
+  sessionRiskScore?: number;
+  retrievedSources?: RetrievedSourceSummary[];
+  piiRedactedKinds?: string[];
 };

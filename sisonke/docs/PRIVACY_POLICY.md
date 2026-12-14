@@ -60,5 +60,5 @@ We implement multi-layered security controls:
 ## 6. Contact Us
 If you have questions, feedback, or data privacy requests, contact us:
 - **Email:** `privacy@serevo.org.zw`
-- **Organization:** Serevo Collective / Sisonke Youth Initiative
+- **Organization:** Serevo Collective / Serevo Youth Initiative
 - **Website:** https://serevo.org.zw

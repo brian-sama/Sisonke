@@ -1,4 +1,4 @@
-# 📚 SISONKE APP - COMPLETE PROJECT INDEX
+# 📚 SEREVO APP - COMPLETE PROJECT INDEX
 
 **Last Updated:** April 27, 2026  
 **Phase 1 Status:** ✅ COMPLETE (54+ files, 4,000+ lines)  
@@ -10,7 +10,7 @@
 
 ### Root Documentation
 ```
-sisonke/
+serevo/
 ├── 📄 PHASE_1_SUMMARY.md              [What was built - quick overview]
 ├── 📄 BUILD_STATUS.md                 [Detailed Phase 1 status]
 ├── 📄 IMPLEMENTATION_GUIDE.md         [Phase 2 detailed breakdown]
@@ -61,12 +61,12 @@ sisonke/
 
 ### ✅ Reusable Widgets (7)
 - `emergency_help_button.dart` - Red SOS button
-- `sisonke_app_bar.dart` - Custom app bar
-- `sisonke_button.dart` - 4 button types
-- `sisonke_card.dart` - Card + ResourceCard
-- `sisonke_text_field.dart` - Input fields
-- `sisonke_dialogs.dart` - Dialog helpers
-- `sisonke_dialogs.dart` - Dialogs & sheets
+- `serevo_app_bar.dart` - Custom app bar
+- `serevo_button.dart` - 4 button types
+- `serevo_card.dart` - Card + ResourceCard
+- `serevo_text_field.dart` - Input fields
+- `serevo_dialogs.dart` - Dialog helpers
+- `serevo_dialogs.dart` - Dialogs & sheets
 
 ### ✅ State Management (6 Providers)
 - `app_preferences_provider.dart` - Settings
@@ -457,7 +457,7 @@ You have:
 
 ---
 
-*Project: Sisonke - Wellness App for Young People*  
+*Project: Serevo - Wellness App for Young People*  
 *Current Status: Phase 1 ✅, Phase 2 🚀 (awaiting decisions)*  
 *Next Milestone: Phase 2 kickoff (24 hours)*  
 *Team: Full autonomy to implement*

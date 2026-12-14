@@ -2,12 +2,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/core/services/widget_service.dart';
-import 'package:sisonke/features/journal/providers/journal_provider.dart';
-import 'package:sisonke/features/checkin/providers/mood_provider.dart';
-import 'package:sisonke/shared/models/mood.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/core/services/widget_service.dart';
+import 'package:serevo/features/journal/providers/journal_provider.dart';
+import 'package:serevo/features/checkin/providers/mood_provider.dart';
+import 'package:serevo/shared/models/mood.dart';
+import 'package:serevo/theme/serevo_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class JournalEntryScreen extends ConsumerStatefulWidget {
   final int? entryId;
@@ -66,7 +66,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          backgroundColor: SisonkeColors.cream,
+          backgroundColor: SerevoColors.cream,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
@@ -177,7 +177,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
     }
 
     return Scaffold(
-      appBar: SisonkeAppBar(
+      appBar: SerevoAppBar(
         title: widget.entryId == null ? 'New Reflection' : 'Edit Reflection',
         actions: [
           IconButton(
@@ -199,7 +199,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
                   end: Alignment.bottomCenter,
                   colors: [Color(0xFF10131C), Color(0xFF181E29)],
                 )
-              : SisonkeColors.forestBreeze,
+              : SerevoColors.forestBreeze,
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -308,7 +308,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              SisonkeButton(
+              SerevoButton(
                 onPressed: _saveEntry,
                 label: 'Save Entry',
                 icon: Icons.check_circle_outline_rounded,
@@ -329,7 +329,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Gratitude Jar'),
+      appBar: const SerevoAppBar(title: 'Gratitude Jar'),
       body: Container(
         decoration: BoxDecoration(
           gradient: isDark
@@ -338,7 +338,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
                   end: Alignment.bottomCenter,
                   colors: [Color(0xFF10131C), Color(0xFF1E1A29)],
                 )
-              : SisonkeColors.forestBreeze,
+              : SerevoColors.forestBreeze,
         ),
         child: Column(
           children: [
@@ -402,7 +402,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      SisonkeButton(
+                      SerevoButton(
                         onPressed: _saveEntry,
                         isEnabled: !_isAnimating,
                         label: _isAnimating
@@ -429,7 +429,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Worry Box'),
+      appBar: const SerevoAppBar(title: 'Worry Box'),
       body: Container(
         decoration: BoxDecoration(
           gradient: isDark
@@ -438,7 +438,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
                   end: Alignment.bottomCenter,
                   colors: [Color(0xFF10131C), Color(0xFF261820)],
                 )
-              : SisonkeColors.pastelSunset,
+              : SerevoColors.pastelSunset,
         ),
         child: Column(
           children: [
@@ -514,7 +514,7 @@ class _JournalEntryScreenState extends ConsumerState<JournalEntryScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      SisonkeButton(
+                      SerevoButton(
                         onPressed: _saveEntry,
                         isEnabled: !_isAnimating,
                         label: _isAnimating
@@ -620,7 +620,7 @@ class _GratitudeJarAnimatorState extends State<_GratitudeJarAnimator>
                       width: 90,
                       height: 18,
                       decoration: BoxDecoration(
-                        color: SisonkeColors.lemon,
+                        color: SerevoColors.lemon,
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),

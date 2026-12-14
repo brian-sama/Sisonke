@@ -35,13 +35,13 @@ services:
     image: postgres:16-alpine
     restart: always
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-sisonke}
-      POSTGRES_USER: ${POSTGRES_USER:-sisonke}
+      POSTGRES_DB: ${POSTGRES_DB:-serevo}
+      POSTGRES_USER: ${POSTGRES_USER:-serevo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Brian7350}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-sisonke}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-serevo}"]
       interval: 10s
       timeout: 5s
       retries: 5

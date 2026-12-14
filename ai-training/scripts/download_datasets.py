@@ -1,5 +1,5 @@
 """
-Dataset Download Script for Sisonke E-Friend Model Training
+Dataset Download Script for Serevo E-Friend Model Training
 Pulls 100% open, token-free mental health & youth counseling datasets from Hugging Face.
 """
 import os

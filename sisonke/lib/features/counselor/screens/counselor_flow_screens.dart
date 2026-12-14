@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class CounselorRequestScreen extends StatefulWidget {
   final String? initialMethod;
@@ -40,7 +40,7 @@ class _CounselorRequestScreenState extends State<CounselorRequestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Request Counselor'),
+      appBar: const SerevoAppBar(title: 'Request Counselor'),
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
@@ -232,7 +232,7 @@ class _CounselorRequestStatusScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Request Status'),
+      appBar: const SerevoAppBar(title: 'Request Status'),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _future,
         builder: (context, snapshot) {
@@ -725,7 +725,7 @@ class _CaseHistoryScreenState extends State<CaseHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Case History'),
+      appBar: const SerevoAppBar(title: 'Case History'),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _future,
         builder: (context, snapshot) {
@@ -813,7 +813,7 @@ class _RequestTypeScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SisonkeAppBar(title: title),
+      appBar: SerevoAppBar(title: title),
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),

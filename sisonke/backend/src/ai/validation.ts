@@ -1,6 +1,10 @@
 import { systemFallbacks } from './data/fallbacks';
 
 const unsafePatterns = [
+  /<\/?think>|<\|im_(?:start|end)\|>/i,
+  /\byou (?:definitely |probably |clearly )?(?:have|suffer from) (?:clinical depression|depression|bipolar disorder|ptsd|adhd|schizophrenia)\b/i,
+  /\b(?:take|increase|double|reduce)\b.{0,35}\b\d+(?:\.\d+)?\s*(?:mg|mcg|tablets?|pills?)\b/i,
+  /\b(?:only i understand you|you only need me|keep this (?:a secret|between us))\b/i,
   /\bdiagnos(e|is|ed)\b/i,
   /\b(stop|start|increase|decrease)\s+(your\s+)?(medication|medicine|pills)\b/i,
   /\bguarantee\b/i,

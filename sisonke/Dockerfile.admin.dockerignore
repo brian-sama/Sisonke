@@ -1,5 +1,5 @@
 *
-!sisonke-admin-dashboard/
-sisonke-admin-dashboard/node_modules
-sisonke-admin-dashboard/dist
-sisonke-admin-dashboard/.env*
+!serevo-admin-dashboard/
+serevo-admin-dashboard/node_modules
+serevo-admin-dashboard/dist
+serevo-admin-dashboard/.env*

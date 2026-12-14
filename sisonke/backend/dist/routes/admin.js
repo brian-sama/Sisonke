@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
+const zod_1 = require("zod");
 const drizzle_orm_1 = require("drizzle-orm");
 const db_1 = require("../db");
 const authService_1 = require("../services/authService");
@@ -13,6 +14,7 @@ const auth_1 = require("../middleware/auth");
 const errorHandler_1 = require("../middleware/errorHandler");
 const types_1 = require("../types");
 const riskService_1 = require("../services/riskService");
+const dpoFeedback_1 = require("../ai/dpoFeedback");
 const zimbabweRagKnowledge_1 = require("../data/zimbabweRagKnowledge");
 const socketService_1 = require("../services/socketService");
 const router = (0, express_1.Router)();
@@ -602,7 +604,14 @@ router.get('/safety-rules', auth_1.dashboardAccess, (0, errorHandler_1.asyncHand
                 ? 'Stop normal AI response. Show local emergency contacts and route to a human supporter immediately.'
                 : 'Offer grounding, check safety, and suggest human support if distress continues.',
             active: true,
-        })),
+        })).concat(zimbabweRagKnowledge_1.contextualSafetyRules.map((rule, index) => ({
+            id: `${rule.route}-ctx-${index}`,
+            route: rule.route,
+            risk: 'red',
+            terms: rule.terms,
+            responseTemplate: `Context-dependent: ${rule.description}`,
+            active: true,
+        }))),
     });
 }));
 router.post('/safety-rules/test', auth_1.dashboardAccess, (0, errorHandler_1.asyncHandler)(async (req, res) => {
@@ -614,7 +623,40 @@ router.post('/safety-rules/test', auth_1.dashboardAccess, (0, errorHandler_1.asy
             detected: detection.level === 'high',
             riskLevel: detection.level,
             route: detection.route,
-            rule: detection.route ? { route: detection.route } : null,
+            matchedTerm: detection.matchedTerm,
+            rule: detection.route ? { route: detection.route, matchedTerm: detection.matchedTerm } : null,
+        },
+    });
+}));
+const DpoFeedbackSchema = zod_1.z.object({
+    userMessage: zod_1.z.string().min(1).max(2000),
+    rejectedReply: zod_1.z.string().min(1).max(2000),
+    chosenReply: zod_1.z.string().min(1).max(2000),
+    reason: zod_1.z.string().max(100).optional(),
+    reportId: zod_1.z.string().uuid().optional(),
+});
+// Critic -> Learning Element: turns a reviewed AI failure + counselor correction into a PII-free DPO pair.
+router.post('/ai-feedback/dpo-pair', requireRoles(['admin', 'super-admin', 'system-admin', 'moderator', 'counselor']), (0, errorHandler_1.asyncHandler)(async (req, res) => {
+    const input = DpoFeedbackSchema.parse(req.body);
+    const built = (0, dpoFeedback_1.buildDpoPair)(input);
+    if (!built.ok) {
+        return res.status(400).json({ success: false, error: built.error });
+    }
+    await db_1.db.insert(schema_1.auditLogs).values({
+        actorId: req.user?.id,
+        action: 'dpo_pair_created',
+        entityType: 'ai_feedback',
+        entityId: input.reportId,
+        metadata: {
+            reason: input.reason || 'review',
+            redactedKinds: built.record.redactedKinds,
+        },
+    });
+    res.status(201).json({
+        success: true,
+        data: {
+            record: built.record,
+            jsonl: built.jsonl,
         },
     });
 }));

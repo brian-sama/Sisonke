@@ -1,4 +1,4 @@
-# Sisonke VPS Deployment
+# Serevo VPS Deployment
 
 This deployment runs PostgreSQL, Ollama, the Node backend, and the Flutter Web admin dashboard on one VPS. Host Nginx handles public HTTP/HTTPS.
 
@@ -7,7 +7,7 @@ This deployment runs PostgreSQL, Ollama, the Node backend, and the Flutter Web a
 Create an `A` record:
 
 ```text
-sisonke.mmpzmne.co.zw -> YOUR_VPS_PUBLIC_IP
+serevo.mmpzmne.co.zw -> YOUR_VPS_PUBLIC_IP
 ```
 
 Wait until DNS resolves before enabling the Nginx server block.
@@ -64,7 +64,7 @@ Example Nginx server block:
 
 ```nginx
 server {
-    server_name sisonke.mmpzmne.co.zw;
+    server_name serevo.mmpzmne.co.zw;
 
     location /api/ {
         proxy_pass http://127.0.0.1:3001;
@@ -110,13 +110,13 @@ docker compose --env-file .env.production -f docker-compose.prod.yml run --rm ba
 ## 6. Verify
 
 ```bash
-curl https://sisonke.mmpzmne.co.zw/api/health
+curl https://serevo.mmpzmne.co.zw/api/health
 ```
 
 Open:
 
 ```text
-https://sisonke.mmpzmne.co.zw
+https://serevo.mmpzmne.co.zw
 ```
 
 Use the admin email and password from `.env.production`.
@@ -126,7 +126,7 @@ Use the admin email and password from `.env.production`.
 Build production APK:
 
 ```bash
-flutter build apk --release --dart-define=API_BASE_URL=https://sisonke.mmpzmne.co.zw/api
+flutter build apk --release --dart-define=API_BASE_URL=https://serevo.mmpzmne.co.zw/api
 ```
 
 The current built APK is:
@@ -164,5 +164,5 @@ docker compose --env-file .env.production -f docker-compose.prod.yml up -d --bui
 Back up PostgreSQL:
 
 ```bash
-docker compose --env-file .env.production -f docker-compose.prod.yml exec db pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > sisonke-backup.sql
+docker compose --env-file .env.production -f docker-compose.prod.yml exec db pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > serevo-backup.sql
 ```

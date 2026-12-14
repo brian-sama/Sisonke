@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /api/
-
-Sitemap: https://sisonke.mmpzmne.co.zw/sitemap.xml

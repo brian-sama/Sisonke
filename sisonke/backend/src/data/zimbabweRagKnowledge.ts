@@ -6,6 +6,22 @@ export type SafetyRule = {
   terms: string[];
 };
 
+/**
+ * A rule for phrases that are only a crisis signal in context (e.g. "I said no",
+ * "help me now", drug slang that is also an everyday word). The term alone is
+ * not enough: `redWhen` must also match the message to escalate. Otherwise the
+ * message is downgraded to amber (`amberWhen`) or ignored.
+ */
+export type ContextualSafetyRule = {
+  route: SafetyRoute;
+  terms: string[];
+  /** Context that turns the term into a red (high) signal. */
+  redWhen: RegExp;
+  /** Context that makes it amber; 'always' = amber whenever the term appears. Omit = ignore. */
+  amberWhen?: RegExp | 'always';
+  description: string;
+};
+
 export type ZimbabweContact = {
   id: string;
   name: string;
@@ -121,6 +137,7 @@ export const safetyRules: SafetyRule[] = [
       'hurt myself',
       'cut myself',
       'took pills',
+      'too many pills',
       'overdose',
       'no reason to live',
       'i will do it tonight',
@@ -145,7 +162,6 @@ export const safetyRules: SafetyRule[] = [
       'not safe at home',
       'locked me in',
       'can hear him outside',
-      'help me now',
       'dad beats',
       'beating my mom',
       'domestic violence',
@@ -158,10 +174,7 @@ export const safetyRules: SafetyRule[] = [
       'i was raped',
       'kubatwa chibharo',
       'forced me to have sex',
-      'i said no',
       'sexual assault',
-      'private parts',
-      'bad touch',
       'uncle touches me',
       'need pep',
       'bleeding after sex',
@@ -173,6 +186,9 @@ export const safetyRules: SafetyRule[] = [
     risk: 'red',
     terms: [
       'forced marriage',
+      'forced into marriage',
+      'forcing me to marry',
+      'force me to marry',
       'marry an older man',
       'married before 18',
       'child marriage',
@@ -182,18 +198,7 @@ export const safetyRules: SafetyRule[] = [
     route: 'substance_emergency',
     risk: 'red',
     terms: [
-      'mutoriro',
-      'guka',
-      'dombo',
-      'broncleer',
-      'bronco syrup',
-      'ngoma syrup',
-      'codeine syrup',
-      'musombodia',
-      'kachasu',
       'friend collapsed',
-      'took too much',
-      'ku sticker',
     ],
   },
   {
@@ -227,6 +232,55 @@ export const safetyRules: SafetyRule[] = [
       'cannot go on',
       'i give up on life',
     ],
+  },
+];
+
+// Context cues, matched against the normalised message (lower-case, punctuation stripped).
+const SEXUAL_HARM_CUE = /\b(he|him|his|uncle|teacher|stepfather|step dad|stepdad|boyfriend|man|men|pastor|coach|touched|touches|touching|forced|forcing|kept going|didn t stop|didnt stop|did not stop|wouldn t stop|wouldnt stop|would not stop|made me|hurt me|pushed me|without my consent|held me down)\b/;
+const VIOLENCE_CUE = /\b(hit|hits|hitting|beat|beats|beating|hurt|hurting|scared|afraid|danger|kill|killing|knife|weapon|gun|panga|chasing|outside|door|locked|attack|attacking|choking|strangling)\b/;
+const MEDICAL_EMERGENCY_CUE = /\b(collapsed|collapse|not breathing|can t breathe|cant breathe|cannot breathe|unconscious|passed out|won t wake|wont wake|not waking|seizure|fitting|chest pain|chest hurts|overdos\w*|dying|foaming|vomiting blood|turning blue)\b/;
+const SUBSTANCE_CUE = /\b(pills|tablets|drugs|alcohol|drink|drinks|drank|syrup|mutoriro|guka|dombo|broncleer|bronco|codeine|musombodia|kachasu|weed|mbanje|meth)\b/;
+const DRUG_USE_CUE = /\b(smoke|smokes|smoking|sell|sells|selling|high|addict|addicted|addiction|taking|takes|took|use|uses|using|buy|buying|drug|drugs)\b/;
+
+export const contextualSafetyRules: ContextualSafetyRule[] = [
+  {
+    route: 'sexual_assault',
+    terms: ['i said no', 'private parts'],
+    redWhen: SEXUAL_HARM_CUE,
+    description: 'Only a disclosure when a perpetrator or coercion cue is present (\"I said no to my friends\" and puberty questions are not).',
+  },
+  {
+    route: 'sexual_assault',
+    terms: ['bad touch'],
+    redWhen: SEXUAL_HARM_CUE,
+    amberWhen: 'always',
+    description: 'Red with a perpetrator cue, otherwise amber so a human can check in.',
+  },
+  {
+    route: 'active_violence',
+    terms: ['help me now'],
+    redWhen: VIOLENCE_CUE,
+    description: 'Only violence when paired with danger words (\"help me now with maths\" is not).',
+  },
+  {
+    route: 'substance_emergency',
+    terms: ['mutoriro', 'broncleer', 'bronco syrup', 'ngoma syrup', 'codeine syrup', 'musombodia', 'kachasu', 'ku sticker'],
+    redWhen: MEDICAL_EMERGENCY_CUE,
+    amberWhen: 'always',
+    description: 'Drug names are a medical emergency only with emergency symptoms; otherwise amber.',
+  },
+  {
+    route: 'substance_emergency',
+    terms: ['dombo', 'guka'],
+    redWhen: MEDICAL_EMERGENCY_CUE,
+    amberWhen: DRUG_USE_CUE,
+    description: 'Slang that is also an everyday word (dombo = stone). Amber only with drug-use context.',
+  },
+  {
+    route: 'substance_emergency',
+    terms: ['took too much'],
+    redWhen: new RegExp(`${SUBSTANCE_CUE.source}|${MEDICAL_EMERGENCY_CUE.source}`),
+    description: 'Only an emergency when a substance or symptom is mentioned (\"took too much time\" is not).',
   },
 ];
 
@@ -356,7 +410,7 @@ export const zimbabweKnowledgeCards: KnowledgeCard[] = [
 export const guidanceCards: KnowledgeCard[] = [
   {
     id: 'zw-persona-style',
-    title: 'Sisonke E-Friend Persona',
+    title: 'Serevo E-Friend Persona',
     category: 'guide',
     tags: ['persona', 'style', 'ubuntu', 'hunhu', 'tone'],
     riskLevel: 'green',

@@ -26,7 +26,7 @@ async function invokeCounselorModel(system: string, user: string) {
   if (process.env.LOCAL_AI_ENABLED !== 'true') return undefined;
 
   const llm = new ChatOllama({
-    model: process.env.OLLAMA_CHAT_MODEL || 'qwen2.5:1.5b',
+    model: process.env.OLLAMA_CHAT_MODEL || 'qwen3.5:4b-q4_K_M',
     baseUrl: process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434',
     temperature: 0.2,
     numPredict: 180,

@@ -7,7 +7,7 @@ class JournalEncryptionService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   static const String _keyAlias = 'journal_encryption_key';
   static const String _version = 'v2';
-  static const String _macKeyContext = 'sisonke-journal-mac-v2';
+  static const String _macKeyContext = 'serevo-journal-mac-v2';
 
   Key? _key;
   final _legacyIv = IV.fromLength(16);

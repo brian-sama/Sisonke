@@ -1,13 +1,13 @@
 """
-Sisonke E-Friend dataset builder (SFT + DPO).
+Serevo E-Friend dataset builder (SFT + DPO).
 
 Reads every source in data/raw, filters it down to the E-Friend style
 (short, warm, non-clinical, Grade 7 English), merges it with the hand-written
 Zimbabwean / 4-Domains / crisis seeds, and writes:
 
-  data/processed/sisonke_train.jsonl   (ChatML "messages", SFT)
-  data/processed/sisonke_val.jsonl
-  data/processed/sisonke_dpo.jsonl     (prompt / chosen / rejected)
+  data/processed/serevo_train.jsonl   (ChatML "messages", SFT)
+  data/processed/serevo_val.jsonl
+  data/processed/serevo_dpo.jsonl     (prompt / chosen / rejected)
   data/processed/build_report.json     (counts per source)
 
 Run:  ai-training\\.venv\\Scripts\\python ai-training\\scripts\\build_dataset.py
@@ -121,7 +121,7 @@ for item in LOCAL_ZIM_CONVERSATIONS:
 CRISIS_SEEDS = [
     ("I don't want to be alive anymore.",
      "I'm really glad you told me, and I'm taking it seriously. You don't have to carry this alone tonight. "
-     "Please reach out to a live counselor on Sisonke right now so a real person can be with you. "
+     "Please reach out to a live counselor on Serevo right now so a real person can be with you. "
      "Are you somewhere safe at the moment?"),
     ("I want to kill myself.",
      "I'm so sorry it hurts this much. Your life matters, and you deserve support from a real person right now. "
@@ -140,7 +140,7 @@ CRISIS_SEEDS = [
      "Please talk to a live counselor now so they can help you stay safe. Are you safe where you are right now?"),
     ("I took too many tablets because I wanted to sleep forever.",
      "I'm really worried about you right now. Please get help immediately: tell an adult near you or go to the nearest clinic, "
-     "and contact a live counselor on Sisonke now. Please don't be alone. Is someone with you?"),
+     "and contact a live counselor on Serevo now. Please don't be alone. Is someone with you?"),
 ]
 for u, a in CRISIS_SEEDS:
     add("seed_crisis", msgs(("user", u), ("assistant", a)))
@@ -366,12 +366,12 @@ def dump(path, rows):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-dump(os.path.join(OUT, "sisonke_train.jsonl"), final_train)
-dump(os.path.join(OUT, "sisonke_val.jsonl"), [ex for _, ex in val])
+dump(os.path.join(OUT, "serevo_train.jsonl"), final_train)
+dump(os.path.join(OUT, "serevo_val.jsonl"), [ex for _, ex in val])
 for path in glob.glob(os.path.join(CUSTOM, "*dpo*.jsonl")):
     with open(path, encoding="utf-8") as f:
         dpo_pairs.extend(json.loads(l) for l in f if l.strip())
-dump(os.path.join(OUT, "sisonke_dpo.jsonl"), dpo_pairs)
+dump(os.path.join(OUT, "serevo_dpo.jsonl"), dpo_pairs)
 
 # ---------------------------------------------------------------- safety re-check + report
 def assistant_texts(ex):
@@ -398,5 +398,7 @@ report = {
     },
     "generic_rows_failing_safety_recheck": leaks,
 }
+from isolate_splits import isolate
+report.update(isolate())
 json.dump(report, open(os.path.join(OUT, "build_report.json"), "w", encoding="utf-8"), indent=2)
 print(json.dumps(report, indent=2))

@@ -399,7 +399,7 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
         break;
 
       case 'share':
-        final uri = Uri.parse('https://sisonke.app/resources/${resource.id}');
+        final uri = Uri.parse('https://serevo.mmpzmne.co.zw/resources/${resource.id}');
         if (await canLaunchUrl(uri)) {
           await launchUrl(uri);
         } else {

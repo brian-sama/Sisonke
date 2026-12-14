@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/features/emergency/providers/emergency_provider.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/features/emergency/providers/emergency_provider.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class EmergencyToolkitScreen extends ConsumerWidget {
   const EmergencyToolkitScreen({super.key});
@@ -13,12 +13,12 @@ class EmergencyToolkitScreen extends ConsumerWidget {
     final toolkitAsync = ref.watch(emergencyToolkitProvider);
 
     return Scaffold(
-      appBar: const SisonkeAppBar(
+      appBar: const SerevoAppBar(
         title: 'Emergency Toolkit',
         fallbackBackLocation: '/home',
       ),
       body: Container(
-        decoration: const BoxDecoration(gradient: SisonkeColors.forestBreeze),
+        decoration: const BoxDecoration(gradient: SerevoColors.forestBreeze),
         child: toolkitAsync.when(
           data: (_) => ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -176,7 +176,7 @@ class EmergencyToolkitScreen extends ConsumerWidget {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
-                  SisonkeButton(
+                  SerevoButton(
                     label: 'Retry',
                     onPressed: () => ref.refresh(emergencyToolkitProvider),
                   ),

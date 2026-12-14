@@ -1,10 +1,10 @@
 #!/bin/bash
-# Quick migration runner for Sisonke
+# Quick migration runner for Serevo
 # Run this script to manually execute migrations if auto-run fails
 
 set -e
 
-echo "🔄 Sisonke Database Migration Runner"
+echo "🔄 Serevo Database Migration Runner"
 echo "====================================="
 
 # Check if connection string is set

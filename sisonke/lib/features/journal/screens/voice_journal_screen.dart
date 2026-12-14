@@ -5,9 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/features/journal/providers/journal_provider.dart';
+import 'package:serevo/theme/serevo_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/features/journal/providers/journal_provider.dart';
 
 class VoiceJournalScreen extends ConsumerStatefulWidget {
   const VoiceJournalScreen({super.key});
@@ -127,9 +127,9 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Voice Journal'),
+      appBar: const SerevoAppBar(title: 'Voice Journal'),
       body: Container(
-        decoration: const BoxDecoration(gradient: SisonkeColors.forestBreeze),
+        decoration: const BoxDecoration(gradient: SerevoColors.forestBreeze),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 32, 24, 96),
           children: [
@@ -146,19 +146,19 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: _isRecording
-                            ? SisonkeColors.riskHigh.withValues(alpha: 0.15)
-                            : SisonkeColors.primaryDim,
+                            ? SerevoColors.riskHigh.withValues(alpha: 0.15)
+                            : SerevoColors.primaryDim,
                         border: Border.all(
                           color: _isRecording
-                              ? SisonkeColors.riskHigh
-                              : SisonkeColors.primary,
+                              ? SerevoColors.riskHigh
+                              : SerevoColors.primary,
                           width: _isRecording ? 3 : 2,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: (_isRecording
-                                    ? SisonkeColors.riskHigh
-                                    : SisonkeColors.primary)
+                                    ? SerevoColors.riskHigh
+                                    : SerevoColors.primary)
                                 .withValues(alpha: 0.18),
                             blurRadius: _isRecording ? 24 : 12,
                             spreadRadius: _isRecording ? 4 : 0,
@@ -169,8 +169,8 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
                         _isRecording ? Icons.stop_rounded : Icons.mic_rounded,
                         size: 52,
                         color: _isRecording
-                            ? SisonkeColors.riskHigh
-                            : SisonkeColors.primary,
+                            ? SerevoColors.riskHigh
+                            : SerevoColors.primary,
                       ),
                     ),
                   ),
@@ -181,7 +181,7 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: _isRecording
-                          ? SisonkeColors.riskHigh
+                          ? SerevoColors.riskHigh
                           : const Color(0xFF2F3433).withValues(alpha: 0.65),
                     ),
                   ),
@@ -195,7 +195,7 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
                           height: 8,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: SisonkeColors.riskHigh,
+                            color: SerevoColors.riskHigh,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -203,7 +203,7 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
                           'Recording...',
                           style: TextStyle(
                             fontSize: 12,
-                            color: SisonkeColors.riskHigh,
+                            color: SerevoColors.riskHigh,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -277,13 +277,13 @@ class _RecordingTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: const BoxDecoration(
-              color: SisonkeColors.primaryDim,
+              color: SerevoColors.primaryDim,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.mic_rounded,
               size: 18,
-              color: SisonkeColors.primary,
+              color: SerevoColors.primary,
             ),
           ),
           const SizedBox(width: 12),

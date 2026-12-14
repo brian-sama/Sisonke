@@ -1,8 +1,8 @@
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:sisonke/shared/models/mood.dart';
-import 'package:sisonke/shared/models/journal.dart';
-import 'package:sisonke/shared/models/recovery_tracker.dart';
+import 'package:serevo/shared/models/mood.dart';
+import 'package:serevo/shared/models/journal.dart';
+import 'package:serevo/shared/models/recovery_tracker.dart';
 
 class LocalDatabaseService {
   late Isar _isar;

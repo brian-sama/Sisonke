@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/core/constants/app_constants.dart';
-import 'package:sisonke/core/services/api_service.dart';
-import 'package:sisonke/core/services/security_service.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/night_mode_provider.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/core/constants/app_constants.dart';
+import 'package:serevo/core/services/api_service.dart';
+import 'package:serevo/core/services/security_service.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/night_mode_provider.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class ProfileSafetyScreen extends ConsumerStatefulWidget {
   const ProfileSafetyScreen({super.key});
@@ -117,7 +117,7 @@ class _ProfileSafetyScreenState extends ConsumerState<ProfileSafetyScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Profile & Safety'),
+      appBar: const SerevoAppBar(title: 'Profile & Safety'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -146,7 +146,7 @@ class _ProfileSafetyScreenState extends ConsumerState<ProfileSafetyScreen> {
                           Icons.palette_rounded,
                           color: isDark
                               ? theme.colorScheme.primary
-                              : SisonkeColors.forest,
+                              : SerevoColors.forest,
                         ),
                         const SizedBox(width: 16),
                         Expanded(
@@ -250,7 +250,7 @@ class _ProfileSafetyScreenState extends ConsumerState<ProfileSafetyScreen> {
                       Icons.timer_outlined,
                       color: isDark
                           ? theme.colorScheme.primary
-                          : SisonkeColors.forest,
+                          : SerevoColors.forest,
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -313,7 +313,7 @@ class _ProfileSafetyScreenState extends ConsumerState<ProfileSafetyScreen> {
                   Icons.enhanced_encryption_rounded,
                   color: isDark
                       ? theme.colorScheme.primary
-                      : SisonkeColors.forest,
+                      : SerevoColors.forest,
                 ),
                 title: const Text('Encrypted storage'),
                 subtitle: const Text(
@@ -347,12 +347,12 @@ class _ProfileSafetyScreenState extends ConsumerState<ProfileSafetyScreen> {
                 decoration: BoxDecoration(
                   color: isDark
                       ? theme.colorScheme.surfaceContainer
-                      : SisonkeColors.mint.withValues(alpha: 0.5),
+                      : SerevoColors.mint.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isDark
                         ? theme.colorScheme.primary.withValues(alpha: 0.3)
-                        : SisonkeColors.sage,
+                        : SerevoColors.sage,
                   ),
                 ),
                 child: Text(
@@ -361,7 +361,7 @@ class _ProfileSafetyScreenState extends ConsumerState<ProfileSafetyScreen> {
                   style: TextStyle(
                     color: isDark
                         ? theme.colorScheme.primary
-                        : SisonkeColors.forest,
+                        : SerevoColors.forest,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -489,7 +489,7 @@ class _SettingsTile extends StatelessWidget {
       child: ListTile(
         leading: Icon(
           icon,
-          color: isDark ? theme.colorScheme.primary : SisonkeColors.forest,
+          color: isDark ? theme.colorScheme.primary : SerevoColors.forest,
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),

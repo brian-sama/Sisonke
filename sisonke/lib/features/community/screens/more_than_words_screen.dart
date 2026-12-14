@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class VisualPost {
   final String id;
@@ -551,7 +551,7 @@ class _MoreThanWordsScreenState extends State<MoreThanWordsScreen> {
 
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF14110E) : const Color(0xFFFAF7F2),
-      appBar: const SisonkeAppBar(title: 'More Than Words'),
+      appBar: const SerevoAppBar(title: 'More Than Words'),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showMediaPickerOptions,
         backgroundColor: const Color(0xFFCA0174),
@@ -721,14 +721,14 @@ class _MoreThanWordsScreenState extends State<MoreThanWordsScreen> {
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : SisonkeColors.charcoal,
+                            color: isDark ? Colors.white : SerevoColors.charcoal,
                           ),
                         ),
                         Text(
                           _timeAgo(post.timestamp),
                           style: TextStyle(
                             fontSize: 11,
-                            color: (isDark ? Colors.white : SisonkeColors.charcoal).withValues(alpha: 0.5),
+                            color: (isDark ? Colors.white : SerevoColors.charcoal).withValues(alpha: 0.5),
                           ),
                         ),
                       ],
@@ -908,7 +908,7 @@ class _MoreThanWordsScreenState extends State<MoreThanWordsScreen> {
                 fontWeight: hasReacted ? FontWeight.w900 : FontWeight.w600,
                 color: hasReacted
                     ? const Color(0xFFCA0174)
-                    : (isDark ? Colors.white70 : SisonkeColors.charcoal.withValues(alpha: 0.7)),
+                    : (isDark ? Colors.white70 : SerevoColors.charcoal.withValues(alpha: 0.7)),
               ),
             ),
             if (count > 0) ...[

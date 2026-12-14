@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/router/bottom_navigation_shell.dart';
+import 'package:serevo/router/bottom_navigation_shell.dart';
 
 void main() {
   testWidgets('navigation shell exposes the four primary destinations', (

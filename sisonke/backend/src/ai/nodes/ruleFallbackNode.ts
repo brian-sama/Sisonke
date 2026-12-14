@@ -1,14 +1,12 @@
 import { deterministicGreeting } from '../data/fallbacks';
-import { SisonkeGraphState } from '../types';
+import { SerevoGraphState } from '../types';
+import { hasUsableResponse } from '../responseStatus';
 
 function firstContextTitle(context?: string) {
   const match = context?.match(/SOURCE \[[^\]]+\]:\s*(.+)/);
   return match?.[1]?.trim();
 }
 
-function userAddress(persona: SisonkeGraphState['persona']) {
-  return persona === 'male' ? 'brother' : 'sister';
-}
 
 const SOFT_QUESTIONS = [
   'What feels like the part carrying the most weight right now?',
@@ -18,7 +16,7 @@ const SOFT_QUESTIONS = [
   'Would you like to just vent, or do you prefer quiet company right now?',
 ];
 
-function softQuestion(state: SisonkeGraphState, previousBotTexts: string[]) {
+function softQuestion(state: SerevoGraphState, previousBotTexts: string[]) {
   if (state.detectedIntent === 'seeking_support') {
     return 'What feels like the smallest part we can take together first?';
   }
@@ -35,14 +33,14 @@ function softQuestion(state: SisonkeGraphState, previousBotTexts: string[]) {
   return pool[index];
 }
 
-function localExpressionLine(state: SisonkeGraphState) {
+function localExpressionLine(state: SerevoGraphState) {
   const match = state.matchedLocalExpressions?.[0];
   if (!match) return undefined;
   return `When you say "${match.phrase}", I hear that this has real weight for you.`;
 }
 
-function contextualResponse(state: SisonkeGraphState) {
-  const name = state.preferredName || userAddress(state.persona);
+function contextualResponse(state: SerevoGraphState) {
+  const name = state.preferredName || 'friend';
   const emotion = state.detectedPrimaryEmotion || 'unclear';
   const resourceTitle = firstContextTitle(state.approvedContext);
   const localLine = localExpressionLine(state);
@@ -65,6 +63,10 @@ function contextualResponse(state: SisonkeGraphState) {
       `Thank you for trusting me with that, ${name}. This sounds heavy enough that human support could help too, and I can stay with you for one small grounding step now.`,
       state.interventionText || 'Try one slow breath and notice one thing around you that tells you this moment is here.',
     ].filter(Boolean).join(' ');
+  }
+
+  if (state.detectedIntent === 'needs_listening') {
+    return 'I hear you. Take your time and share as much or as little as you want.';
   }
 
   if (emotion === 'overwhelmed') {
@@ -131,11 +133,11 @@ function contextualResponse(state: SisonkeGraphState) {
 }
 
 export async function ruleFallbackNode(
-  state: SisonkeGraphState,
-): Promise<Partial<SisonkeGraphState>> {
+  state: SerevoGraphState,
+): Promise<Partial<SerevoGraphState>> {
   if (state.riskLevel === 'high') return {};
-  if (state.response && !state.fallbackReason) return {};
-  if (state.aiProvider === 'gemini' && state.response) return {};
+  // Keep any acceptable model reply (including length-trimmed ones, which the old check discarded).
+  if (hasUsableResponse(state)) return {};
 
   return {
     response: contextualResponse(state),

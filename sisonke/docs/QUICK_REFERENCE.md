@@ -1,11 +1,11 @@
-# Sisonke App - Quick Reference Guide
+# Serevo App - Quick Reference Guide
 
 ## Screen Routes Cheat Sheet
 
 ### Main Navigation Tabs
 ```
 /home           → Home Dashboard
-/e-friend       → Talk to SisonkeFriend
+/e-friend       → Talk to SerevoFriend
 /check-in       → Check-in: mood, journal, recovery
 /support        → Support: community, bookmarks, counselor
 ```
@@ -53,7 +53,7 @@ EmergencyHelpButton(
 
 ### Custom Button
 ```dart
-SisonkeButton(
+SerevoButton(
   label: 'Continue',
   onPressed: () {},
   buttonType: ButtonType.primary,
@@ -63,7 +63,7 @@ SisonkeButton(
 
 ### Custom Card
 ```dart
-SisonkeCard(
+SerevoCard(
   child: Text('Content here'),
   onTap: () {},
 )
@@ -83,27 +83,27 @@ ResourceCard(
 ### Dialog Usage
 ```dart
 // Confirm
-await SisonkeDialogs.showConfirmDialog(
+await SerevoDialogs.showConfirmDialog(
   context: context,
   title: 'Confirm',
   message: 'Are you sure?',
 );
 
 // Info
-await SisonkeDialogs.showInfoDialog(
+await SerevoDialogs.showInfoDialog(
   context: context,
   title: 'Info',
   message: 'Information message',
 );
 
 // Sheet
-await SisonkeDialogs.showSheet(
+await SerevoDialogs.showSheet(
   context: context,
   builder: (context) => YourWidget(),
 );
 
 // Snackbar
-SisonkeDialogs.showSnackbar(
+SerevoDialogs.showSnackbar(
   context: context,
   message: 'Done!',
 );
@@ -111,7 +111,7 @@ SisonkeDialogs.showSnackbar(
 
 ### Text Field
 ```dart
-SisonkeTextField(
+SerevoTextField(
   label: 'Email',
   keyboardType: TextInputType.emailAddress,
   prefixIcon: Icons.email,
@@ -252,7 +252,7 @@ Question(
 // lib/features/[feature]/[feature]_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class YourScreen extends ConsumerWidget {
   const YourScreen({super.key});
@@ -260,7 +260,7 @@ class YourScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: SisonkeAppBar(
+      appBar: SerevoAppBar(
         title: 'Screen Title',
       ),
       body: SingleChildScrollView(

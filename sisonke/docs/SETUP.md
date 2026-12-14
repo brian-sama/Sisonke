@@ -1,4 +1,4 @@
-# Sisonke - Developer Setup Guide
+# Serevo - Developer Setup Guide
 
 ## Prerequisites
 - Flutter 3.11+
@@ -10,7 +10,7 @@
 ### 1. Clone the Repository
 ```bash
 git clone <repo-url>
-cd sisonke
+cd serevo
 flutter pub get
 ```
 
@@ -26,7 +26,7 @@ flutter pub get
 
 #### b) Firebase Setup
 1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Create a project named "Sisonke"
+2. Create a project named "Serevo"
 3. Enable Authentication (Anonymous + Email/Password)
 4. Enable Cloud Storage
 5. Add Flutter app and download config files:

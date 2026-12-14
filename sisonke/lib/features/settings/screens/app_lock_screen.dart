@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/core/constants/app_constants.dart';
-import 'package:sisonke/core/services/security_service.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/core/constants/app_constants.dart';
+import 'package:serevo/core/services/security_service.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class AppLockScreen extends StatefulWidget {
   const AppLockScreen({super.key});
@@ -144,7 +144,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
     // Unlocking Mode: Premium Circular PinKeypad Screen
     if (_hasPin) {
       return Scaffold(
-        appBar: const SisonkeAppBar(title: 'Lock Screen', showBackButton: false),
+        appBar: const SerevoAppBar(title: 'Lock Screen', showBackButton: false),
         body: SafeArea(
           child: Column(
             children: [
@@ -157,13 +157,13 @@ class _AppLockScreenState extends State<AppLockScreen> {
                     decoration: BoxDecoration(
                       color: isDark
                           ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                          : SisonkeColors.mint,
+                          : SerevoColors.mint,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.spa_rounded,
                       size: 40,
-                      color: isDark ? theme.colorScheme.primary : SisonkeColors.forest,
+                      color: isDark ? theme.colorScheme.primary : SerevoColors.forest,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -249,7 +249,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
 
     // Passcode Setup Mode: Standard Inputs
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Setup PIN', showBackButton: false),
+      appBar: const SerevoAppBar(title: 'Setup PIN', showBackButton: false),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -320,7 +320,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                     ),
                   ],
                   const SizedBox(height: 18),
-                  SisonkeButton(
+                  SerevoButton(
                     label: _checking ? 'Saving PIN...' : 'Save PIN',
                     isLoading: _checking,
                     isEnabled: !_checking,

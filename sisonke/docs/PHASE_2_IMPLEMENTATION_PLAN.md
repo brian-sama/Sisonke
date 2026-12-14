@@ -1,4 +1,4 @@
-# 🚀 Sisonke Phase 2 - Implementation Plan (Mental Health + Emergency + Resources + SRHR)
+# 🚀 Serevo Phase 2 - Implementation Plan (Mental Health + Emergency + Resources + SRHR)
 
 ## ✅ BACKEND COMPLETE
 

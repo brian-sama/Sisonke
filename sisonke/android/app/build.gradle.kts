@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.sisonke"
+    namespace = "com.example.serevo"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 

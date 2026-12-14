@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
 class AppTheme {
-  static const Color primary = SisonkeColors.primary; // Serevo Bright Magenta (0xFFCA0174)
-  static const Color secondary = SisonkeColors.secondary; // Deep Purple (0xFF6F206F)
-  static const Color tertiary = SisonkeColors.accent; // Sunrise Glow Amber (0xFFFDA737)
-  static const Color calmSurface = SisonkeColors.cream; // Warm paper cream (0xFFFAF7F5)
-  static const Color ink = SisonkeColors.charcoal; // Deep plum charcoal (0xFF24141E)
+  static const Color primary = SerevoColors.primary; // Serevo Bright Magenta (0xFFCA0174)
+  static const Color secondary = SerevoColors.secondary; // Deep Purple (0xFF6F206F)
+  static const Color tertiary = SerevoColors.accent; // Sunrise Glow Amber (0xFFFDA737)
+  static const Color calmSurface = SerevoColors.cream; // Warm paper cream (0xFFFAF7F5)
+  static const Color ink = SerevoColors.charcoal; // Deep plum charcoal (0xFF24141E)
   static const Color darkSurface = Color(0xFF140D12);
   static const Color darkSurfaceHigh = Color(0xFF1F141C);
   static const Color darkSurfaceHighest = Color(0xFF2B1B27);
@@ -24,7 +24,7 @@ class AppTheme {
       surface: Colors.white,
       surfaceContainer: const Color(0xFFFDF8F9),
       surfaceContainerHigh: const Color(0xFFFAF0F3),
-      surfaceContainerHighest: SisonkeColors.primaryDim,
+      surfaceContainerHighest: SerevoColors.primaryDim,
       onSurface: ink,
       onSurfaceVariant: ink.withValues(alpha: 0.75),
       outline: const Color(0xFFE5D5DD),
@@ -38,7 +38,7 @@ class AppTheme {
     ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: primary,
-      selectionColor: SisonkeColors.primaryMid,
+      selectionColor: SerevoColors.primaryMid,
       selectionHandleColor: primary,
     ),
     useMaterial3: true,

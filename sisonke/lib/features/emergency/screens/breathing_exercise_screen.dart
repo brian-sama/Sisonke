@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_constants.dart';
-import '../../../theme/sisonke_colors.dart';
+import '../../../theme/serevo_colors.dart';
 import '../../../shared/widgets/index.dart';
 
 class BreathingExerciseScreen extends StatefulWidget {
@@ -109,9 +109,9 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Breathing Companion'),
+      appBar: const SerevoAppBar(title: 'Breathing Companion'),
       body: Container(
-        decoration: const BoxDecoration(gradient: SisonkeColors.morningMist),
+        decoration: const BoxDecoration(gradient: SerevoColors.morningMist),
         child: Column(
           children: [
             Expanded(
@@ -489,7 +489,7 @@ class _BreathingExerciseScreenState extends State<BreathingExerciseScreen>
           const SizedBox(height: 20),
 
           // Main Trigger Button
-          SisonkeButton(
+          SerevoButton(
             onPressed: _startExercise,
             isEnabled: !_isExercising,
             label: _isExercising

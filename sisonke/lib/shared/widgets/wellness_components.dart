@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:sisonke/shared/widgets/sisonke_app_bar.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
+import 'package:serevo/shared/widgets/serevo_app_bar.dart';
+import 'package:serevo/theme/serevo_colors.dart';
 
-class SisonkeScaffold extends StatelessWidget {
+class SerevoScaffold extends StatelessWidget {
   final String title;
   final Widget body;
   final List<Widget>? actions;
   final Widget? floatingActionButton;
   final String? fallbackBackLocation;
 
-  const SisonkeScaffold({
+  const SerevoScaffold({
     super.key,
     required this.title,
     required this.body,
@@ -22,8 +22,8 @@ class SisonkeScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark ? null : SisonkeColors.cream,
-      appBar: SisonkeAppBar(
+      backgroundColor: isDark ? null : SerevoColors.cream,
+      appBar: SerevoAppBar(
         title: title,
         actions: actions,
         fallbackBackLocation: fallbackBackLocation,
@@ -44,7 +44,7 @@ class SoftSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final textColor = isDark ? theme.colorScheme.onSurface : SisonkeColors.charcoal;
+    final textColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,7 +95,7 @@ class PastelToolCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? theme.colorScheme.surfaceContainerHigh : color;
-    final textColor = isDark ? theme.colorScheme.onSurface : SisonkeColors.charcoal;
+    final textColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
 
     return Material(
       color: cardBg,
@@ -172,7 +172,7 @@ class WellnessIllustrationCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? theme.colorScheme.surfaceContainerHigh : color;
-    final textColor = isDark ? theme.colorScheme.onSurface : SisonkeColors.charcoal;
+    final textColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -269,7 +269,7 @@ class _NatureBadge extends StatelessWidget {
       ),
       child: Icon(
         icon,
-        color: isDarkContext ? theme.colorScheme.primary : SisonkeColors.forest,
+        color: isDarkContext ? theme.colorScheme.primary : SerevoColors.forest,
       ),
     );
   }

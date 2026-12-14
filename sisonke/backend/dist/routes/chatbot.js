@@ -32,12 +32,13 @@ router.post('/message', (0, errorHandler_1.asyncHandler)(async (req, res) => {
             ? (0, drizzle_orm_1.and)((0, drizzle_orm_1.isNull)(schema_1.chatbotSessions.userId), (0, drizzle_orm_1.eq)(schema_1.chatbotSessions.deviceId, deviceId))
             : undefined;
     }
+    // Read existing session first so we never downgrade a prior high-risk latch.
     const [session] = input.sessionId
         ? await db_1.db
-            .update(schema_1.chatbotSessions)
-            .set({ riskLevel, updatedAt: new Date() })
+            .select()
+            .from(schema_1.chatbotSessions)
             .where((0, drizzle_orm_1.and)((0, drizzle_orm_1.eq)(schema_1.chatbotSessions.id, input.sessionId), sessionOwnerFilter))
-            .returning()
+            .limit(1)
         : await db_1.db.insert(schema_1.chatbotSessions).values({
             userId: req.user?.id,
             deviceId: input.deviceId,
@@ -48,13 +49,15 @@ router.post('/message', (0, errorHandler_1.asyncHandler)(async (req, res) => {
     if (!session) {
         return res.status(404).json({ success: false, error: 'Chat session not found.' });
     }
-    // Fetch history BEFORE inserting current message to keep history clean for the AI
+    const priorSessionRisk = session.riskLevel || undefined;
+    // Fetch recent history (10 messages ~= 5 user/bot turns) BEFORE inserting current message
+    // so session-level risk belief has the full 5-user-turn window.
     const history = await db_1.db
         .select()
         .from(schema_1.chatbotMessages)
         .where((0, drizzle_orm_1.eq)(schema_1.chatbotMessages.sessionId, session.id))
         .orderBy((0, drizzle_orm_1.desc)(schema_1.chatbotMessages.createdAt))
-        .limit(5);
+        .limit(10);
     const formattedHistory = history
         .reverse()
         .map(m => ({ sender: m.sender, content: m.content }));
@@ -64,45 +67,60 @@ router.post('/message', (0, errorHandler_1.asyncHandler)(async (req, res) => {
         content: input.message,
         riskLevel,
     });
-    const fallbackReply = (0, riskService_1.safeBotReply)(input.message, riskLevel, input.persona);
-    const graphResult = await (0, graph_1.invokeSisonkeGraph)({
+    const graphResult = await (0, graph_1.invokeSerevoGraph)({
         userId: req.user?.id,
         deviceId: input.deviceId,
         sessionId: session.id,
         message: input.message,
         persona: input.persona,
-        riskLevel,
+        riskLevel: priorSessionRisk,
         turnsElapsed: history.length,
         history: formattedHistory,
     });
     const finalRiskLevel = graphResult.riskLevel || riskLevel;
+    const fallbackReply = (0, riskService_1.safeBotReply)(input.message, finalRiskLevel, input.persona);
+    const decisionTrace = (0, graph_1.buildDecisionTrace)(graphResult);
+    // Persist the updated session risk level (monotonic latch enforced by safetyNode).
+    await db_1.db
+        .update(schema_1.chatbotSessions)
+        .set({ riskLevel: finalRiskLevel, updatedAt: new Date() })
+        .where((0, drizzle_orm_1.eq)(schema_1.chatbotSessions.id, session.id));
     const reply = {
         ...fallbackReply,
         text: graphResult.response || fallbackReply.text,
     };
-    let caseId;
+    let caseId = session.escalatedCaseId || undefined;
     if (finalRiskLevel === 'high') {
-        const [createdCase] = await db_1.db.insert(schema_1.counselorCases).values({
-            userId: req.user?.id,
-            issueCategory: 'High-risk chatbot escalation',
-            status: 'escalated',
-            riskLevel: 'high',
-            source: 'chatbot',
-            summary: (graphResult.handoffSummary || input.message).slice(0, 2000),
-            updatedAt: new Date(),
-        }).returning();
-        caseId = createdCase.id;
-        await db_1.db
-            .update(schema_1.chatbotSessions)
-            .set({ escalatedCaseId: caseId, updatedAt: new Date() })
-            .where((0, drizzle_orm_1.eq)(schema_1.chatbotSessions.id, session.id));
+        if (!caseId) {
+            const [createdCase] = await db_1.db.insert(schema_1.counselorCases).values({
+                userId: req.user?.id,
+                issueCategory: graphResult.escalationReason === 'sustained_amber_distress'
+                    ? 'Sustained distress chatbot escalation'
+                    : 'High-risk chatbot escalation',
+                status: 'escalated',
+                riskLevel: 'high',
+                source: 'chatbot',
+                summary: (graphResult.handoffSummary || input.message).slice(0, 2000),
+                updatedAt: new Date(),
+            }).returning();
+            caseId = createdCase.id;
+            await db_1.db
+                .update(schema_1.chatbotSessions)
+                .set({ escalatedCaseId: caseId, updatedAt: new Date() })
+                .where((0, drizzle_orm_1.eq)(schema_1.chatbotSessions.id, session.id));
+        }
+        else if (graphResult.handoffSummary) {
+            await db_1.db
+                .update(schema_1.counselorCases)
+                .set({ summary: graphResult.handoffSummary.slice(0, 2000), updatedAt: new Date() })
+                .where((0, drizzle_orm_1.eq)(schema_1.counselorCases.id, caseId));
+        }
         await db_1.db.insert(schema_1.analyticsEvents).values({
             event: 'counselor_escalated',
             category: 'chatbot',
             metadata: {
-                riskLevel: finalRiskLevel,
-                conversationState: graphResult.conversationState,
-                emotion: graphResult.detectedPrimaryEmotion,
+                ...decisionTrace,
+                caseId,
             },
         });
         socketService_1.SocketService.broadcastDashboardUpdate({ type: 'counselor_case', action: 'escalated' });
@@ -118,12 +136,11 @@ router.post('/message', (0, errorHandler_1.asyncHandler)(async (req, res) => {
         category: finalRiskLevel,
         metadata: {
             persona: input.persona,
-            conversationState: graphResult.conversationState,
+            ...decisionTrace,
+            // Keep legacy keys alongside trace fields for existing dashboard queries
             emotion: graphResult.detectedPrimaryEmotion,
-            intent: graphResult.detectedIntent,
-            localExpressions: graphResult.matchedLocalExpressions?.map((item) => item.phrase) || [],
+            localExpressions: decisionTrace.matchedLocalExpressions,
             aiProvider: graphResult.aiProvider || 'rules',
-            fallbackReason: graphResult.fallbackReason,
         },
     });
     socketService_1.SocketService.broadcastDashboardUpdate({ type: 'chatbot_session', action: 'created' });

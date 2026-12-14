@@ -1,21 +1,13 @@
 import { matchLocalExpressions } from '../data/localExpressions';
-import { SisonkeGraphState, PersonaMode } from '../types';
-
-function inferEmotion(message: string) {
-  const text = message.toLowerCase();
-  if (/(ndakaneta|ngikhathele|tired|exhausted|burnt out|burned out|fatigue|sleep|drained|worn out|heavy eyes|no energy)/.test(text)) return 'exhausted';
-  if (/(panic|anxious|anxiety|heart racing|kufungisisa|overwhelmed|spiral|stress|stressed)/.test(text)) return 'overwhelmed';
-  if (/(sad|lonely|alone|empty|numb|hopeless|hurting|crying|pain)/.test(text)) return 'sad';
-  if (/(angry|furious|mad|frustrated|irritated|annoyed)/.test(text)) return 'frustrated';
-  if (/(thanks|thank you|better now|i need to go|bye|goodnight)/.test(text)) return 'relieved_or_closing';
-  return 'unclear';
-}
+import { classifyEmotion } from '../emotionClassifier';
+import { SerevoGraphState, PersonaMode } from '../types';
 
 function inferIntent(message: string) {
   const text = message.toLowerCase();
-  if (/(help|what do i do|advice|how can i)/.test(text)) return 'seeking_support';
-  if (/(vent|listen|hear me|talk)/.test(text)) return 'needs_listening';
-  if (/(thanks|bye|go now|later)/.test(text)) return 'closing';
+  if (/\b(?:just listen|no advice|don.t (?:give me|want) advice|just vent)\b/.test(text)) return 'needs_listening';
+  if (/\b(help|what do i do|advice|how can i)\b/.test(text)) return 'seeking_support';
+  if (/\b(vent|listen|hear me|talk)\b/.test(text)) return 'needs_listening';
+  if (/^(?:(?:thanks|thank you|bye|go now|i need to go now|see you later|later|goodnight|mazvita|ngiyabonga|siyabonga)[\s!.,?]*)+$/.test(text.trim())) return 'closing';
   return 'sharing_feelings';
 }
 
@@ -26,14 +18,17 @@ function modeForEmotion(emotion: string, localMode?: PersonaMode): PersonaMode {
   return 'warm_validation';
 }
 
-export async function emotionNode(state: SisonkeGraphState): Promise<Partial<SisonkeGraphState>> {
+export async function emotionNode(state: SerevoGraphState): Promise<Partial<SerevoGraphState>> {
   const matches = matchLocalExpressions(state.message);
-  const detectedPrimaryEmotion = inferEmotion(state.message);
+  const classification = classifyEmotion(state.message, state.history);
+  const detectedPrimaryEmotion = classification.primaryEmotion;
   const detectedIntent = inferIntent(state.message);
   const firstMatch = matches[0];
 
   return {
     detectedPrimaryEmotion,
+    emotionConfidence: classification.confidence,
+    emotionScores: classification.scores,
     detectedIntent,
     detectedLanguage: firstMatch?.language || 'unknown',
     matchedLocalExpressions: matches,

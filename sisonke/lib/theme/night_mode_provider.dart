@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/core/providers/app_providers.dart';
+import 'package:serevo/core/providers/app_providers.dart';
 
 /// Legacy night mode window (22:00–05:00)
 final isNightModeProvider = Provider<bool>((ref) {

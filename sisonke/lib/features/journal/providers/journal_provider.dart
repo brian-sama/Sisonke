@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:sisonke/shared/models/journal.dart';
-import 'package:sisonke/core/services/local_database_service.dart';
-import 'package:sisonke/core/services/providers.dart';
-import 'package:sisonke/features/journal/services/journal_encryption_service.dart';
+import 'package:serevo/shared/models/journal.dart';
+import 'package:serevo/core/services/local_database_service.dart';
+import 'package:serevo/core/services/providers.dart';
+import 'package:serevo/features/journal/services/journal_encryption_service.dart';
 import 'package:uuid/uuid.dart';
 
 const _ownerTagPrefix = 'owner:';

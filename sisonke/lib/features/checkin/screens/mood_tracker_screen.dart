@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sisonke/shared/models/mood.dart';
-import 'package:sisonke/features/checkin/providers/mood_provider.dart';
-import 'package:sisonke/core/services/providers.dart';
-import 'package:sisonke/theme/sisonke_colors.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/shared/models/mood.dart';
+import 'package:serevo/features/checkin/providers/mood_provider.dart';
+import 'package:serevo/core/services/providers.dart';
+import 'package:serevo/theme/serevo_colors.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
-import 'package:sisonke/features/checkin/services/trigger_pattern_service.dart';
+import 'package:serevo/features/checkin/services/trigger_pattern_service.dart';
 
 // ─── Mood insights helpers ────────────────────────────────────────────────────
 
@@ -104,10 +104,10 @@ class _InsightsPanel extends StatelessWidget {
             : (insights.trend == 'declining' ? 'Needs Care' : 'Stable');
     final trendColor =
         insights.trend == 'improving'
-            ? SisonkeColors.riskLow
+            ? SerevoColors.riskLow
             : (insights.trend == 'declining'
-                ? SisonkeColors.riskHigh
-                : SisonkeColors.riskMedium);
+                ? SerevoColors.riskHigh
+                : SerevoColors.riskMedium);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(0, 0, 0, 16),
@@ -182,13 +182,13 @@ class _InsightsPanel extends StatelessWidget {
               _StatChip(
                 label: 'Best Day',
                 value: insights.bestDay,
-                color: SisonkeColors.riskLow,
+                color: SerevoColors.riskLow,
               ),
               const SizedBox(width: 8),
               _StatChip(
                 label: 'Heaviest Day',
                 value: insights.worstDay,
-                color: SisonkeColors.riskMedium,
+                color: SerevoColors.riskMedium,
               ),
               const SizedBox(width: 8),
               _StatChip(
@@ -432,12 +432,12 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen> {
     final moods = ref.watch(moodEntriesProvider);
 
     return Scaffold(
-      appBar: const SisonkeAppBar(
+      appBar: const SerevoAppBar(
         title: 'Emotional History',
       ),
       body: Container(
         decoration: const BoxDecoration(
-          gradient: SisonkeColors.forestBreeze,
+          gradient: SerevoColors.forestBreeze,
         ),
         child: moods.isEmpty
             ? Center(
@@ -474,7 +474,7 @@ class _MoodTrackerScreenState extends ConsumerState<MoodTrackerScreen> {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      SisonkeButton(
+                      SerevoButton(
                         onPressed: () => context.push('/check-in/reflection'),
                         label: 'Check-in Now',
                         icon: Icons.favorite_outline_rounded,

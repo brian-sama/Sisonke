@@ -1,6 +1,6 @@
 # Cross-platform setup
 
-Sisonke's Flutter clients should run as API clients on Android, iOS, macOS, Linux, Windows, and web. Private logic, AI routing, moderation, counselor workflows, analytics, and database access live in the backend.
+Serevo's Flutter clients should run as API clients on Android, iOS, macOS, Linux, Windows, and web. Private logic, AI routing, moderation, counselor workflows, analytics, and database access live in the backend.
 
 ## API URLs
 
@@ -19,7 +19,7 @@ Debug defaults:
 ```text
 Android emulator: http://10.0.2.2:3001/api
 iOS simulator, macOS, Linux, Windows, web: http://localhost:3001/api
-Release: https://sisonke.mmpzmne.co.zw/api
+Release: https://serevo.mmpzmne.co.zw/api
 ```
 
 ## Platform notes

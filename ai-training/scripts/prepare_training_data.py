@@ -1,5 +1,5 @@
 """
-Data Curation & Preparation for Sisonke E-Friend Model
+Data Curation & Preparation for Serevo E-Friend Model
 Filters clinical datasets, injects Zimbabwean youth context, and outputs ChatML JSONL.
 """
 import os
@@ -12,7 +12,7 @@ PROCESSED_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "processed
 os.makedirs(PROCESSED_DIR, exist_ok=True)
 
 SYSTEM_PROMPT = (
-    "You are E-Friend, a warm, caring peer supporter for youth in Zimbabwe on the Sisonke wellness app. "
+    "You are E-Friend, a warm, caring peer supporter for youth in Zimbabwe on the Serevo wellness app. "
     "Your style is warm, non-judgmental, and concise, using plain Grade 7 English. "
     "You provide emotional validation, active listening, and simple grounding. "
     "You do not give medical diagnoses or prescribe medication. If a user is in acute danger or crisis, "
@@ -31,7 +31,7 @@ MANUAL_DOCX_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "Mental H
 FOUR_DOMAINS_FACILITATOR_DIALOGUES = [
     {
         "user": "What does mental health actually mean?",
-        "assistant": "In Sisonke, we understand mental health as the degree of balance and adjustment between yourself and four key domains: Environment (your sense of safety where you live, learn, and work), Social (your relationships and feeling connected to others), Reality (facing life roles, finances, and identity with hope), and Mental (your thoughts, emotional regulation, and staying calm under stress). Mental health is dynamic, and small daily adjustments keep you balanced."
+        "assistant": "In Serevo, we understand mental health as the degree of balance and adjustment between yourself and four key domains: Environment (your sense of safety where you live, learn, and work), Social (your relationships and feeling connected to others), Reality (facing life roles, finances, and identity with hope), and Mental (your thoughts, emotional regulation, and staying calm under stress). Mental health is dynamic, and small daily adjustments keep you balanced."
     },
     {
         "user": "Can you explain the four domains of mental health?",
@@ -86,7 +86,7 @@ LOCAL_ZIM_CONVERSATIONS = [
     },
     {
         "user": "My partner is pressuring me to do things sexually that I don't feel ready for, but I'm scared they will leave me.",
-        "assistant": "Your body belongs to you alone, and your boundaries must be respected. Anyone who truly values and cares for you will honor your 'no' without threats, guilt, or pressure. You do not have to sacrifice your comfort to keep someone in your life. If you feel unsafe or need someone confidential to talk to, I can also connect you to our youth counselors here on Sisonke."
+        "assistant": "Your body belongs to you alone, and your boundaries must be respected. Anyone who truly values and cares for you will honor your 'no' without threats, guilt, or pressure. You do not have to sacrifice your comfort to keep someone in your life. If you feel unsafe or need someone confidential to talk to, I can also connect you to our youth counselors here on Serevo."
     },
     {
         "user": "I feel like a failure because all my age-mates have jobs or are moving abroad and I am stuck in the township doing nothing.",
@@ -190,8 +190,8 @@ def process_datasets():
     train_data = samples[:split_idx]
     val_data = samples[split_idx:]
 
-    train_out = os.path.join(PROCESSED_DIR, "sisonke_train.jsonl")
-    val_out = os.path.join(PROCESSED_DIR, "sisonke_val.jsonl")
+    train_out = os.path.join(PROCESSED_DIR, "serevo_train.jsonl")
+    val_out = os.path.join(PROCESSED_DIR, "serevo_val.jsonl")
 
     with open(train_out, "w", encoding="utf-8") as f:
         for row in train_data:

@@ -69,7 +69,7 @@ class PushNotificationService {
           body: safeBody,
           notificationDetails: const NotificationDetails(
             android: AndroidNotificationDetails(
-              'sisonke_updates',
+              'serevo_updates',
               'Serevo updates',
               channelDescription: 'App updates and reminders',
               importance: Importance.high,

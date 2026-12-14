@@ -22,6 +22,6 @@ async function checkUser(email) {
         .where((0, drizzle_orm_1.eq)(schema_1.userRoles.userId, u.id));
     console.log('Roles:', rolesData.map(r => r.role.name));
 }
-const email = process.argv[2] || 'test@sisonke.org';
+const email = process.argv[2] || 'test@serevo.org';
 checkUser(email).catch(console.error).finally(() => process.exit());
 //# sourceMappingURL=check_user_roles.js.map

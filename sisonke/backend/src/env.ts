@@ -16,8 +16,8 @@ export function getAllowedOrigins() {
   const origins: (string | RegExp)[] = configured.split(',').map((o) => o.trim()).filter(Boolean);
   
   // Add production domain
-  if (!origins.includes('https://sisonke.mmpzmne.co.zw')) {
-    origins.push('https://sisonke.mmpzmne.co.zw');
+  if (!origins.includes('https://serevo.mmpzmne.co.zw')) {
+    origins.push('https://serevo.mmpzmne.co.zw');
   }
 
   // Allow any localhost port only outside of production

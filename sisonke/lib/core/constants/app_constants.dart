@@ -5,12 +5,12 @@ class AppConstants {
   static String get apiBaseUrl {
     const configured = String.fromEnvironment('API_BASE_URL');
     if (configured.isNotEmpty) return configured;
-    if (kReleaseMode) return 'https://sisonke.mmpzmne.co.zw/api';
+    if (kReleaseMode) return 'https://serevo.mmpzmne.co.zw/api';
     return devApiBaseUrl;
   }
 
   static String get devApiBaseUrl {
-    return 'https://sisonke.mmpzmne.co.zw/api';
+    return 'https://serevo.mmpzmne.co.zw/api';
   }
 
   static const String tokenKey = 'auth_token';

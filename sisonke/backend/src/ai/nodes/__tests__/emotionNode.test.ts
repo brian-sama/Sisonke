@@ -1,7 +1,7 @@
 import { emotionNode } from '../emotionNode';
-import type { SisonkeGraphState } from '../../types';
+import type { SerevoGraphState } from '../../types';
 
-const base: SisonkeGraphState = {
+const base: SerevoGraphState = {
   message: '',
   persona: 'female',
 };

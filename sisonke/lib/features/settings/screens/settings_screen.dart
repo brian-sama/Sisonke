@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/shared/widgets/index.dart';
-import 'package:sisonke/theme/night_mode_provider.dart';
+import 'package:serevo/shared/widgets/index.dart';
+import 'package:serevo/theme/night_mode_provider.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/local_database_service.dart';
@@ -122,7 +122,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final currentThemeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
-      appBar: const SisonkeAppBar(
+      appBar: const SerevoAppBar(
         title: 'Settings',
         fallbackBackLocation: '/home',
       ),

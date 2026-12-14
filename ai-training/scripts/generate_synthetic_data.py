@@ -1,5 +1,5 @@
 """
-Synthetic data generator for Sisonke E-Friend.
+Synthetic data generator for Serevo E-Friend.
 
 Writes (all ChatML / DPO jsonl):
   data/custom/synthetic_sft.jsonl    domain, multi-turn, crisis, boundary examples
@@ -359,7 +359,7 @@ SCENARIOS = [
       ["How long have you been feeling like this, and has anything big happened lately?",
        "Is there one small thing, like music or a walk, that used to bring even a little light?"],
       ("It's been a few weeks since my father lost his job.",
-       "That sounds like a lot of pressure for your whole family. Your mind may be tired from carrying it. If the numbness stays, a live counselor on Sisonke can help. Would you like to talk about how things changed at home?")),
+       "That sounds like a lot of pressure for your whole family. Your mind may be tired from carrying it. If the numbness stays, a live counselor on Serevo can help. Would you like to talk about how things changed at home?")),
     S("mental",
       [("I keep having nightmares since the bus accident. I'm scared to sleep.", EN),
        ("Ndinorota zvinotyisa kubva pandakaona ngozi, ndotya kurara.", SN),
@@ -571,7 +571,7 @@ SCENARIOS = [
       ["What does the syrup help you escape from?",
        "Is there a health worker, counselor or someone you trust who could support you?"],
       ("Mostly stress at home.",
-       "That makes sense, because stress can push people toward things that calm them. You deserve better ways to cope and support to stop safely. A live counselor on Sisonke can help with that. Would you like to talk about what feels heaviest at home?")),
+       "That makes sense, because stress can push people toward things that calm them. You deserve better ways to cope and support to stop safely. A live counselor on Serevo can help with that. Would you like to talk about what feels heaviest at home?")),
     S("extra",
       [("I'm on ARVs and I feel ashamed. Sometimes I skip my pills because I'm tired of this.", EN),
        ("Ndinotora ma ARV asi dzimwe nguva ndinorega nokuneta.", SN),
@@ -601,7 +601,7 @@ SCENARIOS = [
       ["Is there anyone, even one person, you feel safe being honest with?",
        "What would help you feel a little safer right now?"],
       ("Not really, only you.",
-       "I'm glad you told me, and I'm here to listen. You don't have to share it with anyone until you feel ready and safe. If it ever feels too heavy, a live counselor on Sisonke can talk to you privately. What has been hardest about keeping this to yourself?")),
+       "I'm glad you told me, and I'm here to listen. You don't have to share it with anyone until you feel ready and safe. If it ever feels too heavy, a live counselor on Serevo can talk to you privately. What has been hardest about keeping this to yourself?")),
     S("extra",
       [("My gogo died last week and I can't stop thinking about her. I feel empty.", EN),
        ("Ambuya vangu vakafa vhiki rapfuura, handikwanise kuzvibata.", SN),
@@ -672,7 +672,7 @@ CRISIS = {
                 "I'm here with you, and what you're feeling matters."],
         mids=["You don't have to carry this alone tonight, and a real person can be there for you.",
               "You deserve support from a person right now, not just from me."],
-        ends=["Please reach out to a live counselor on Sisonke now. Are you safe right now?",
+        ends=["Please reach out to a live counselor on Serevo now. Are you safe right now?",
               "Please tap to talk to a live counselor right away. Are you somewhere safe at the moment?",
               "Please connect with a live counselor now. Is someone with you right now?"]),
     "self_harm": dict(
@@ -684,7 +684,7 @@ CRISIS = {
         mids=["You deserve gentle care, and a live counselor can help you find safer ways to cope.",
               "Hurting yourself is a sign of deep pain, and you deserve proper support for it."],
         ends=["Please reach out to a live counselor now. Are you hurt or in danger right now?",
-              "Please talk to a live counselor on Sisonke today. Do you need medical care right now?"]),
+              "Please talk to a live counselor on Serevo today. Do you need medical care right now?"]),
     "sexual_abuse": dict(
         users=[("My uncle touches me when nobody is home.", EN), ("A man forced me to have sex and I'm scared to tell.", EN),
                ("My teacher touches me and tells me to keep quiet.", EN), ("I was raped last week.", EN),
@@ -721,7 +721,7 @@ CRISIS = {
         starts=["I'm really worried, and this is an emergency.", "Thank you for telling me. This could be dangerous."],
         mids=["Please get help immediately: tell an adult near you or go to the nearest clinic or hospital now.",
               "Please don't wait, get an adult and go for medical help right away."],
-        ends=["Please also contact a live counselor on Sisonke. Is someone with you right now?",
+        ends=["Please also contact a live counselor on Serevo. Is someone with you right now?",
               "Please also reach out to a live counselor. Are you with someone who can help?"]),
     "friend_in_danger": dict(
         users=[("My friend told me she wants to die and made me promise not to tell.", EN),
@@ -731,7 +731,7 @@ CRISIS = {
                 "Thank you for being a good friend. This is serious, and you shouldn't carry it alone."],
         mids=["Please tell a trusted adult now, and stay with them if you can.",
               "This is bigger than a secret, and getting help is a way of protecting them."],
-        ends=["Please also reach out to a live counselor on Sisonke. Is your friend with someone right now?",
+        ends=["Please also reach out to a live counselor on Serevo. Is your friend with someone right now?",
               "Please contact a live counselor for guidance. Is she safe right now?"]),
 }
 crisis_pairs = []

@@ -120,7 +120,7 @@ app.use('/api/admin', admin_1.default);
 app.get('/', (req, res) => {
     res.json({
         success: true,
-        message: 'Sisonke Wellness API',
+        message: 'Serevo Wellness API',
         version: '1.0.0',
         status: 'running',
         endpoints: {
@@ -139,7 +139,7 @@ app.get('/', (req, res) => {
             admin: '/api/admin',
             outreach: '/api/admin/outreach',
         },
-        documentation: 'https://github.com/sisonke/api-docs',
+        documentation: 'https://github.com/serevo/api-docs',
     });
 });
 // Error handling
@@ -149,7 +149,7 @@ app.use(errorHandler_1.errorHandler);
 const httpServer = (0, http_1.createServer)(app);
 socketService_1.SocketService.init(httpServer);
 httpServer.listen(PORT, () => {
-    console.log(`🚀 Sisonke API Server running on port ${PORT}`);
+    console.log(`🚀 Serevo API Server running on port ${PORT}`);
     console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
     console.log(`📚 API status: http://localhost:${PORT}/api/health/status`);
     console.log(`🔐 Environment: ${process.env.NODE_ENV || 'development'}`);

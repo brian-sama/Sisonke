@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sisonke/shared/widgets/index.dart';
+import 'package:serevo/shared/widgets/index.dart';
 
 class TopicSelectionScreen extends StatefulWidget {
   const TopicSelectionScreen({super.key});
@@ -95,7 +95,7 @@ class _TopicSelectionScreenState extends State<TopicSelectionScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: const SisonkeAppBar(title: 'Choose Topics'),
+      appBar: const SerevoAppBar(title: 'Choose Topics'),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20.0),

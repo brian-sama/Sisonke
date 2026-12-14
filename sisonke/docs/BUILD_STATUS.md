@@ -1,8 +1,8 @@
-# ✅ Sisonke App - Phase 1 Implementation Complete
+# ✅ Serevo App - Phase 1 Implementation Complete
 
 ## Summary of What Was Built
 
-You now have a **complete, scalable foundation** for the Sisonke wellness app with all 25+ screens properly routed and ready to implement.
+You now have a **complete, scalable foundation** for the Serevo wellness app with all 25+ screens properly routed and ready to implement.
 
 ---
 
@@ -20,11 +20,11 @@ You now have a **complete, scalable foundation** for the Sisonke wellness app wi
 
 ### Reusable Widgets (7 files - robust components)
 - ✅ `emergency_help_button.dart` - Red SOS button (all screens)
-- ✅ `sisonke_app_bar.dart` - Branded app bar
-- ✅ `sisonke_button.dart` - 4 button types
-- ✅ `sisonke_card.dart` - Card + ResourceCard
-- ✅ `sisonke_text_field.dart` - Validated input
-- ✅ `sisonke_dialogs.dart` - Dialog helpers
+- ✅ `serevo_app_bar.dart` - Branded app bar
+- ✅ `serevo_button.dart` - 4 button types
+- ✅ `serevo_card.dart` - Card + ResourceCard
+- ✅ `serevo_text_field.dart` - Validated input
+- ✅ `serevo_dialogs.dart` - Dialog helpers
 - ✅ `index.dart` - Barrel exports (all widgets)
 
 ### State Management Providers (6 files)
