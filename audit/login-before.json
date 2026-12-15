@@ -1,0 +1,95 @@
+[
+  {
+    "width": 320,
+    "violations": [
+      [
+        "color-contrast",
+        [
+          [
+            "label[for=\"admin-email\"]"
+          ],
+          [
+            "label[for=\"admin-password\"]"
+          ],
+          [
+            "span:nth-child(1)"
+          ],
+          [
+            "span:nth-child(3)"
+          ]
+        ]
+      ]
+    ],
+    "passed": 15,
+    "manual": 0,
+    "overflow": false,
+    "logo": 512,
+    "formWidth": 176,
+    "focus": [
+      "admin-email",
+      "admin-password",
+      "BUTTON"
+    ]
+  },
+  {
+    "width": 390,
+    "violations": [
+      [
+        "color-contrast",
+        [
+          [
+            "label[for=\"admin-email\"]"
+          ],
+          [
+            "label[for=\"admin-password\"]"
+          ],
+          [
+            "span:nth-child(1)"
+          ]
+        ]
+      ]
+    ],
+    "passed": 15,
+    "manual": 1,
+    "overflow": false,
+    "logo": 512,
+    "formWidth": 246,
+    "focus": [
+      "admin-email",
+      "admin-password",
+      "BUTTON"
+    ]
+  },
+  {
+    "width": 1440,
+    "violations": [
+      [
+        "color-contrast",
+        [
+          [
+            "label[for=\"admin-email\"]"
+          ],
+          [
+            "label[for=\"admin-password\"]"
+          ],
+          [
+            "span:nth-child(1)"
+          ],
+          [
+            "span:nth-child(3)"
+          ]
+        ]
+      ]
+    ],
+    "passed": 15,
+    "manual": 0,
+    "overflow": false,
+    "logo": 512,
+    "formWidth": 347,
+    "focus": [
+      "admin-email",
+      "admin-password",
+      "BUTTON"
+    ]
+  }
+]

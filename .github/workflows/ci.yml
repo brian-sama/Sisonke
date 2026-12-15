@@ -9,7 +9,19 @@ on:
 jobs:
   # ── Backend ──────────────────────────────────────────────────────────────────
   backend:
-    name: Backend (lint · test · build)
+    name: Backend · database · AI evaluation
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: serevotest
+          POSTGRES_PASSWORD: ci-only-disposable
+          POSTGRES_DB: postgres
+        ports:
+          - 55489:5432
+        options: >-
+          --health-cmd "pg_isready -U serevotest -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -39,6 +51,26 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Verify schema, storage consent, deletion and case access
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgres://serevotest:ci-only-disposable@127.0.0.1:55489/postgres
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          npm run db:migrate
+          npm run db:migrate
+          node schema-check.cjs
+          node test-staging.cjs
+
+      - name: Offline model regression and dataset checks
+        run: |
+          cd ../..
+          node ai-training/scripts/benchmark_chat.cjs --offline
+          node ai-training/scripts/benchmark_chat.cjs --offline --feelix
+          python3 ai-training/scripts/evaluate_model.py --selftest
+          python3 ai-training/scripts/compare_models.py --selftest
+          python3 qwen4b/check_data.py
 
   # ── Admin dashboard ──────────────────────────────────────────────────────────
   admin-dashboard:
@@ -79,7 +111,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: stable
+          channel: stable
           cache: true
 
       - name: Get packages

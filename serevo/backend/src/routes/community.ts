@@ -19,7 +19,7 @@ router.get('/posts', authMiddleware, asyncHandler(async (req, res) => {
   }
 
   const rows = await db
-    .select()
+    .select({id:communityPosts.id,content:communityPosts.content,ageGroup:communityPosts.ageGroup,createdAt:communityPosts.createdAt})
     .from(communityPosts)
     .where(and(eq(communityPosts.ageGroup, ageGroup as any), eq(communityPosts.status, 'approved')))
     .orderBy(desc(communityPosts.createdAt))
@@ -38,8 +38,8 @@ router.post('/posts', authMiddleware, asyncHandler(async (req, res) => {
     userId: req.user!.id,
     ageGroup: input.ageGroup,
     content: input.content,
-    status: blocked || riskLevel !== 'low' ? 'pending' : 'pending',
-    moderationReason: blocked ? 'Safety review required' : undefined,
+    status: 'pending',
+    moderationReason: blocked || riskLevel!=='low' ? 'Safety review required' : undefined,
   }).returning();
   
   SocketService.broadcastDashboardUpdate({ type: 'community_post', action: 'created' });

@@ -1,0 +1,36 @@
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+frozen block 0 21.8
+frozen block 1 33.6
+frozen block 2 45.5
+frozen block 3 52.6
+frozen block 4 64.2
+frozen block 5 76.3
+frozen block 6 87.4
+frozen block 7 95.1
+frozen block 8 107.4
+frozen block 9 122.1
+frozen block 10 134.3
+frozen block 11 146.2
+frozen block 12 159.0
+frozen block 13 171.5
+frozen block 14 183.9
+frozen block 15 191.0
+frozen block 16 204.0
+frozen block 17 216.9
+frozen block 18 228.9
+frozen block 19 236.2
+frozen block 20 249.4
+frozen block 21 262.4
+frozen block 22 276.4
+frozen block 23 285.1
+frozen block 24 297.3
+frozen block 25 310.5
+frozen block 26 323.6
+frozen block 27 331.3
+frozen block 28 345.8
+frozen block 29 358.4
+frozen block 30 371.4
+{'base': 'Qwen/Qwen3.5-4B', 'revision': '851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a', 'rank': 16, 'alpha': 16, 'layer': 31, 'modules': ['self_attn.q_proj', 'self_attn.k_proj', 'self_attn.v_proj', 'self_attn.o_proj', 'mlp.gate_proj', 'mlp.up_proj', 'mlp.down_proj'], 'trainable': 958464, 'train_rows': 500, 'validation_rows': 66, 'train_tokens': 7883, 'validation_tokens': 1086, 'baseline_nll': 2.5247109287571075, 'best_epoch': 0, 'epochs': [], 'prior_adapter_nll': 2.1579048294388787, 'initialization': 'v2 adapter'}
+{'epoch': 1, 'train_nll': 1.6539696313305643, 'validation_nll': 1.7275550680485439}
+{'epoch': 2, 'train_nll': 1.4025509358813402, 'validation_nll': 1.6801907378446113}
+{'epoch': 3, 'train_nll': 1.2476296510080025, 'validation_nll': 1.6592621109542707}

@@ -33,6 +33,8 @@ export type ChatHistoryItem = {
 };
 
 export type SerevoGraphInput = {
+  mode?: 'listen'|'think'|'auto'|'distract';
+  memory?: Partial<Record<'nickname'|'preference'|'interests'|'goal'|'event',string>>;
   userId?: string;
   deviceId?: string;
   sessionId?: string;

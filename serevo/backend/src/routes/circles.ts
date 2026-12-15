@@ -59,37 +59,18 @@ router.post('/', authMiddleware, adminOnly, asyncHandler(async (req, res) => {
 router.post('/:id/join', authMiddleware, asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  // Verify circle exists
-  const [circle] = await db.select().from(circles).where(eq(circles.id, id)).limit(1);
-  if (!circle) {
-    return res.status(404).json({ success: false, error: 'Circle not found.' });
-  }
-
-  // Check member capacity
-  const [{ memberCount }] = await db
-    .select({ memberCount: count() })
-    .from(circleMembers)
-    .where(eq(circleMembers.circleId, id));
-
-  if (Number(memberCount) >= circle.maxMembers) {
-    return res.status(409).json({ success: false, error: 'This circle is full.' });
-  }
-
-  // Check if already a member (upsert-style)
-  const existing = await db
-    .select()
-    .from(circleMembers)
-    .where(eq(circleMembers.circleId, id))
-    .limit(50);
-
-  const alreadyMember = existing.some((m) => m.userId === req.user!.id);
-  if (alreadyMember) {
-    return res.json({ success: true, data: { joined: false, message: 'Already a member of this circle.' } });
-  }
-
-  await db.insert(circleMembers).values({ circleId: id, userId: req.user!.id });
-
-  res.status(201).json({ success: true, data: { joined: true } });
+  const result=await db.transaction(async tx=>{
+    const [circle]=await tx.select().from(circles).where(eq(circles.id,id)).for('update');
+    if(!circle)return 404;
+    const [member]=await tx.select().from(circleMembers).where(and(eq(circleMembers.circleId,id),eq(circleMembers.userId,req.user!.id))).limit(1);
+    if(member)return 200;
+    const [n]=await tx.select({n:count()}).from(circleMembers).where(eq(circleMembers.circleId,id));
+    if(Number(n.n)>=circle.maxMembers)return 409;
+    await tx.insert(circleMembers).values({circleId:id,userId:req.user!.id});
+    return 201;
+  });
+  if(result===404 || result===409)return res.status(result).json({success:false,error:result===404?'Circle not found.':'This circle is full.'});
+  res.status(result).json({success:true,data:{joined:result===201}});
 }));
 
 // GET /api/circles/:id/messages — paginated messages (auth required)
@@ -140,8 +121,8 @@ router.post('/:id/messages', authMiddleware, asyncHandler(async (req, res) => {
   const membership = await db
     .select()
     .from(circleMembers)
-    .where(eq(circleMembers.circleId, id))
-    .limit(50);
+    .where(and(eq(circleMembers.circleId,id),eq(circleMembers.userId,req.user!.id)))
+    .limit(1);
 
   const isMember = membership.some((m) => m.userId === req.user!.id);
   if (!isMember) {

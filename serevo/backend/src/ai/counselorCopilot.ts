@@ -25,8 +25,11 @@ function transcript(context: CaseContext) {
 async function invokeCounselorModel(system: string, user: string) {
   if (process.env.LOCAL_AI_ENABLED !== 'true') return undefined;
 
+  const model=process.env.OLLAMA_COUNSELOR_MODEL || process.env.OLLAMA_CHAT_MODEL || 'qwen3.5:4b-q4_K_M';
   const llm = new ChatOllama({
-    model: process.env.OLLAMA_CHAT_MODEL || 'qwen3.5:4b-q4_K_M',
+    model,
+    ...(/^(qwen3\.5|serevo):/.test(model)?{think:false}:{}),
+    numThread:5,
     baseUrl: process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434',
     temperature: 0.2,
     numPredict: 180,
@@ -40,7 +43,8 @@ async function invokeCounselorModel(system: string, user: string) {
     signal: AbortSignal.timeout(Number(process.env.OLLAMA_TIMEOUT_MS || 12000)),
   });
 
-  return validateModelOutput(String(result.content || '')).text;
+  const output=validateModelOutput(String(result.content || ''));
+  return output.fallbackReason ? undefined : output.text;
 }
 
 export async function generateCounselorSummary(context: CaseContext) {

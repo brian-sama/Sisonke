@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Shield, Mail, Lock } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Mail, Lock } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { SerevoCard } from '../components';
 
 interface LoginPageProps {
@@ -10,24 +10,21 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, error, loading }) => {
+  const reduced=useReducedMotion();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] flex items-center justify-center p-6 sm:p-12 overflow-hidden relative font-sans">
+    <main className="min-h-screen bg-[#FAF9F5] flex items-center justify-center p-4 sm:p-10 overflow-hidden relative font-sans">
       <div className="absolute top-0 right-0 w-96 h-96 bg-primary-mid rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 opacity-50" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-rose-100 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/3 opacity-50" />
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-        <SerevoCard className="w-full max-w-lg p-12 border-none shadow-2xl relative overflow-hidden bg-white/80 backdrop-blur-xl">
-          <div className="text-center mb-12">
-            <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-primary/20 border border-zinc-100 p-2 group hover:rotate-6 transition-transform">
-              <img src="/logo.png" alt="Serevo Logo" className="w-16 h-16 object-contain" />
-            </div>
-            <h1 className="text-4xl font-display font-black text-zinc-900 tracking-tight mb-2 uppercase italic">
-              SEREVO
-            </h1>
-            <p className="text-zinc-500 font-medium tracking-tight">Mental Health Support & Facilitation Portal</p>
+      <motion.div className="w-full max-w-md min-w-0" initial={reduced?false:{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <SerevoCard className="w-full p-5 sm:p-10 border-none shadow-2xl relative overflow-hidden bg-white/80 backdrop-blur-xl">
+          <div className="text-center mb-8">
+            <img src="/logo.png" alt="" className="w-16 h-16 mx-auto mb-3 object-contain" />
+            <h1 className="text-4xl font-display font-bold text-zinc-900 tracking-tight mb-2">Serevo</h1>
+            <p className="text-zinc-600 font-medium tracking-tight">Support team portal</p>
           </div>
 
           <form
@@ -38,7 +35,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, error, loading })
             className="space-y-6"
           >
             <div className="space-y-2">
-              <label htmlFor="admin-email" className="text-[10px] font-black text-zinc-400 uppercase tracking-widest px-1">
+              <label htmlFor="admin-email" className="text-sm font-semibold text-zinc-700">
                 Email
               </label>
               <div className="relative">
@@ -48,15 +45,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, error, loading })
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-12 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl font-bold focus:ring-4 focus:ring-primary-mid focus:bg-white outline-none transition-all"
-                  placeholder="admin@serevo.org"
+                  className="w-full pl-12 pr-6 py-4 placeholder:text-zinc-600 bg-white border border-zinc-500 rounded-2xl font-medium focus:ring-2 focus:ring-[#a81260] focus:bg-white outline-none transition-all"
+                  placeholder="Email address"
                   autoComplete="email"
                   required
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <label htmlFor="admin-password" className="text-[10px] font-black text-zinc-400 uppercase tracking-widest px-1">
+              <label htmlFor="admin-password" className="text-sm font-semibold text-zinc-700">
                 Password
               </label>
               <div className="relative">
@@ -66,7 +63,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, error, loading })
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-12 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl font-bold focus:ring-4 focus:ring-primary-mid focus:bg-white outline-none transition-all"
+                  className="w-full pl-12 pr-6 py-4 placeholder:text-zinc-600 bg-white border border-zinc-500 rounded-2xl font-medium focus:ring-2 focus:ring-[#a81260] focus:bg-white outline-none transition-all"
                   placeholder="••••••••"
                   autoComplete="current-password"
                   required
@@ -76,7 +73,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, error, loading })
             {error && (
               <p
                 role="alert"
-                className="text-rose-600 text-sm font-semibold text-center bg-rose-50 border border-rose-100 rounded-2xl px-4 py-3"
+                className="text-rose-800 text-sm font-semibold text-center bg-rose-50 border border-rose-100 rounded-2xl px-4 py-3"
               >
                 {error}
               </p>
@@ -84,19 +81,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, error, loading })
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-5 bg-zinc-900 text-white rounded-3xl font-display font-black text-lg shadow-xl shadow-zinc-900/20 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+              className="w-full py-4 bg-zinc-900 text-white rounded-3xl font-display font-black text-lg shadow-xl shadow-zinc-900/20 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
             >
-              {loading ? 'Verifying…' : 'Unlock Dashboard'}
+              {loading ? 'Verifying…' : 'Sign in'}
             </button>
           </form>
 
-          <div className="mt-10 pt-8 border-t border-zinc-50 flex items-center justify-center gap-4 text-[10px] font-black text-zinc-300 uppercase tracking-[0.2em]">
-            <span>Privacy First</span>
-            <span>•</span>
-            <span>Secured by Zimbabwe Health</span>
-          </div>
+          <p className="mt-6 text-center text-sm text-zinc-600">
+            Use your Serevo staff account.
+          </p>
         </SerevoCard>
       </motion.div>
-    </div>
+    </main>
   );
 };

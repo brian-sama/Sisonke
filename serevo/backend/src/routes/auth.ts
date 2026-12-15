@@ -7,10 +7,13 @@ import { users, roles, userRoles } from '../db/schema';
 import { eq, and } from 'drizzle-orm';
 import { ChangePasswordSchema, LoginSchema, RegisterSchema, GuestSessionSchema } from '../types';
 import { asyncHandler } from '../middleware/errorHandler';
-import { authMiddleware, normalizeRole } from '../middleware/auth';
+import { proofHash } from '../services/guestProof';
+import { isNull } from 'drizzle-orm';
+import { optionalAuth, authMiddleware, normalizeRole } from '../middleware/auth';
 import { AuthService } from '../services/authService';
 
 const router = Router();
+router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
 
 // Get currently authenticated user with normalized roles
 router.get('/me', authMiddleware, asyncHandler(async (req, res) => {
@@ -102,6 +105,7 @@ router.post('/login', asyncHandler(async (req, res) => {
       id: users.id,
       email: users.email,
       passwordHash: users.passwordHash,
+      isSuspended: users.isSuspended,
       isGuest: users.isGuest,
       mustChangePassword: users.mustChangePassword,
     })
@@ -109,7 +113,7 @@ router.post('/login', asyncHandler(async (req, res) => {
     .where(eq(users.email, validatedData.email))
     .limit(1);
 
-  if (user.length === 0) {
+  if (!user.length || user[0].isSuspended || !user[0].passwordHash) {
     return res.status(401).json({
       success: false,
       error: 'Invalid credentials',
@@ -189,9 +193,12 @@ router.post('/change-password', authMiddleware, asyncHandler(async (req, res) =>
 }));
 
 // Create guest session
-router.post('/guest', asyncHandler(async (req, res) => {
+router.post('/guest', optionalAuth, asyncHandler(async (req, res) => {
+  res.set('Cache-Control','no-store');
   const validatedData = GuestSessionSchema.parse(req.body);
 
+  const digest=proofHash(req.get('X-Serevo-Guest'),validatedData.deviceId,'login');
+  if(!digest)return res.status(400).json({success:false,error:'Update Serevo to continue as a guest.'});
   // Check if guest session already exists
   const existingGuest = await db
     .select({
@@ -204,6 +211,15 @@ router.post('/guest', asyncHandler(async (req, res) => {
     .limit(1);
 
   if (existingGuest.length > 0) {
+    // A legacy account can enrol once, with its current signed session.
+    const id=existingGuest[0].id;
+    if(req.user?.id===id){
+      await db.update(users).set({guestProofHash:digest})
+        .where(and(eq(users.id,id),isNull(users.guestProofHash)));
+    }
+    const [verified]=await db.select({id:users.id}).from(users)
+      .where(and(eq(users.id,id),eq(users.guestProofHash,digest),eq(users.isSuspended,false)));
+    if(!verified)return res.status(403).json({success:false,error:'Guest verification required.'});
     // Update last active
     await db
       .update(users)
@@ -234,6 +250,7 @@ router.post('/guest', asyncHandler(async (req, res) => {
     .insert(users)
     .values({
       deviceId: validatedData.deviceId,
+      guestProofHash:digest,
       isGuest: true,
     })
     .returning({
@@ -290,13 +307,13 @@ router.post('/refresh', asyncHandler(async (req, res) => {
   // Get user
   const user = await db
     .select({
-      id: users.id,
+      id: users.id, isSuspended: users.isSuspended,
     })
     .from(users)
     .where(eq(users.id, decoded.userId))
     .limit(1);
 
-  if (!user.length) {
+  if (!user.length || user[0].isSuspended) {
     return res.status(401).json({
       success: false,
       error: 'Invalid token',

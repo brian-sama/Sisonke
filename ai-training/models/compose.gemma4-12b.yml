@@ -1,0 +1,29 @@
+# Overlay for 16-24 GB RAM / GPU staging or production servers running Gemma 4 12B + BGE-M3 hybrid RAG.
+# Usage:
+#   docker compose -f serevo/docker-compose.prod.yml -f ai-training/models/compose.gemma4-12b.yml up -d
+#   docker compose -f serevo/docker-compose.prod.yml -f ai-training/models/compose.gemma4-12b.yml exec ollama ollama pull gemma4:12b
+#   docker compose -f serevo/docker-compose.prod.yml -f ai-training/models/compose.gemma4-12b.yml exec ollama ollama pull bge-m3
+
+services:
+  backend:
+    environment:
+      LOCAL_AI_ENABLED: "true"
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-gemma4:12b}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-8192}
+      OLLAMA_NUM_PREDICT: ${OLLAMA_NUM_PREDICT:-512}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-24000}
+      OLLAMA_NUM_THREAD: ${OLLAMA_NUM_THREAD:-8}
+      MULTILINGUAL_CHAT_ENABLED: ${MULTILINGUAL_CHAT_ENABLED:-true}
+      RAG_VECTOR_ENABLED: ${RAG_VECTOR_ENABLED:-true}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      EXTERNAL_AI_FALLBACK_ENABLED: "false"
+  ollama:
+    mem_limit: 16g
+    environment:
+      OLLAMA_NUM_PARALLEL: "2"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+      OLLAMA_MAX_QUEUE: "4"
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_KEEP_ALIVE: "30m"

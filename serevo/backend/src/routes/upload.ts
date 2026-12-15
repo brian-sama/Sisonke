@@ -1,3 +1,8 @@
+import { allowedVoiceOwner, voiceFile } from '../services/voice';
+import { asyncHandler } from '../middleware/errorHandler';
+import { hasAnyRole } from '../middleware/auth';
+import { db,counselorCases,counselingMessages } from '../db';
+import { eq,sql } from 'drizzle-orm';
 import express from 'express';
 import multer from 'multer';
 import path from 'path';
@@ -38,7 +43,7 @@ const upload = multer({
   fileFilter: (req, file, cb) => {
     // Only allow common audio/media types for voice notes
     const mimeRegex = /^(audio|video|application\/octet-stream)/;
-    if (mimeRegex.test(file.mimetype) || file.originalname.endsWith('.m4a') || file.originalname.endsWith('.mp3')) {
+    if (mimeRegex.test(file.mimetype) && /\.(m4a|aac|mp3|ogg|wav|webm|mp4)$/i.test(file.originalname)) {
       cb(null, true);
     } else {
       cb(new Error('Only audio and media files are allowed'));
@@ -65,13 +70,21 @@ router.post('/', authMiddleware as any, upload.single('file'), (req: any, res) =
   });
 });
 
-router.get('/:filename', authMiddleware as any, (req: any, res) => {
-  const filename = path.basename(req.params.filename);
-  const filePath = path.join(uploadDir, req.user.id, filename);
-  if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ success: false, error: 'File not found' });
+router.get('/:filename', authMiddleware as any, asyncHandler(async (req,res) => {
+  const file=voiceFile('/api/upload/'+req.params.filename);
+  if(!file)return res.sendStatus(404);
+  const user=req.user!.id;
+  let owner=user;
+  if (!fs.existsSync(path.join(uploadDir,user,file))){
+    const rows=await db.select({member:counselorCases.userId,counselor:counselorCases.counselorId,sender:counselingMessages.senderUserId})
+      .from(counselingMessages).innerJoin(counselorCases,eq(counselingMessages.caseId,counselorCases.id))
+      .where(sql`right(${counselingMessages.mediaUrl}, ${file.length+1}) = ${'/'+file} AND ${counselingMessages.messageType} = 'voice_note'`);
+    const row=rows.find(r=>allowedVoiceOwner(user,hasAnyRole(req.user,['counselor']),r));
+    if(!row?.sender)return res.sendStatus(404);
+    owner=row.sender;
   }
-  res.sendFile(filename, { root: path.dirname(filePath) });
-});
+  res.set('Cache-Control','private, no-store');
+  res.sendFile(file,{root:path.join(uploadDir,owner)});
+}));
 
 export default router;

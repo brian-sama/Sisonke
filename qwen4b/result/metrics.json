@@ -1,0 +1,42 @@
+{
+  "base": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "rank": 16,
+  "alpha": 16,
+  "layer": 31,
+  "modules": [
+    "self_attn.q_proj",
+    "self_attn.k_proj",
+    "self_attn.v_proj",
+    "self_attn.o_proj",
+    "mlp.gate_proj",
+    "mlp.up_proj",
+    "mlp.down_proj"
+  ],
+  "trainable": 958464,
+  "train_rows": 500,
+  "validation_rows": 66,
+  "train_tokens": 7883,
+  "validation_tokens": 1086,
+  "baseline_nll": 2.5247109287571075,
+  "best_epoch": 3,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_nll": 1.6539696313305643,
+      "validation_nll": 1.7275550680485439
+    },
+    {
+      "epoch": 2,
+      "train_nll": 1.4025509358813402,
+      "validation_nll": 1.6801907378446113
+    },
+    {
+      "epoch": 3,
+      "train_nll": 1.2476296510080025,
+      "validation_nll": 1.6592621109542707
+    }
+  ],
+  "prior_adapter_nll": 2.1579048294388787,
+  "initialization": "v2 adapter"
+}

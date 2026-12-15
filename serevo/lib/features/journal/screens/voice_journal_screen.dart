@@ -1,3 +1,5 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../core/services/owner.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +19,8 @@ class VoiceJournalScreen extends ConsumerStatefulWidget {
 }
 
 class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
-  static const _prefsKey = 'voice_journal_entries';
+  String _prefsKey = 'voice_journal_entries';
+  bool _ready = false;
 
   final AudioRecorder _recorder = AudioRecorder();
   bool _isRecording = false;
@@ -36,7 +39,14 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
   }
 
   Future<void> _loadSavedEntries() async {
+    final owner = await currentOwner(const FlutterSecureStorage());
+    if (!mounted) return;
+    if (owner != 'anonymous_local')
+      _prefsKey =
+          'voice_journal_entries_${await ref.read(journalEncryptionServiceProvider).ownerTag(owner)}';
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    _ready = true;
     setState(() {
       _savedPaths = prefs.getStringList(_prefsKey) ?? [];
     });
@@ -46,29 +56,35 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
     final prefs = await SharedPreferences.getInstance();
     final updated = [path, ..._savedPaths];
     await prefs.setStringList(_prefsKey, updated);
-    setState(() => _savedPaths = updated);
+    if (mounted) setState(() => _savedPaths = updated);
 
     // Save as structured journal entry to unify with Journal database
     final now = DateTime.now();
     final formattedDate = DateFormat('MMM dd, yyyy  hh:mm a').format(now);
     try {
-      await ref.read(journalEntriesProvider.notifier).addEntry(
-        title: 'Voice Reflection ($formattedDate)',
-        content: 'Voice note recorded at $formattedDate\nAudio storage: $path',
-        tags: ['voice', 'audio-note'],
-      );
+      await ref
+          .read(journalEntriesProvider.notifier)
+          .addEntry(
+            title: 'Voice Reflection ($formattedDate)',
+            content:
+                'Voice note recorded at $formattedDate\nAudio storage: $path',
+            tags: ['voice', 'audio-note'],
+          );
     } catch (_) {}
   }
 
   Future<void> _toggleRecording() async {
+    if (!_ready) return;
     if (_isRecording) {
       final path = await _recorder.stop();
-      setState(() => _isRecording = false);
+      if (mounted) setState(() => _isRecording = false);
       if (path != null && path.isNotEmpty) {
         await _saveEntry(path);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Voice entry saved to your private journal.')),
+            const SnackBar(
+              content: Text('Voice entry saved to your private journal.'),
+            ),
           );
         }
       }
@@ -95,19 +111,30 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
         const RecordConfig(encoder: AudioEncoder.aacLc),
         path: filePath,
       );
-      setState(() => _isRecording = true);
+      if (mounted) setState(() => _isRecording = true);
     }
   }
 
   Future<void> _deleteEntry(String path) async {
-    final prefs = await SharedPreferences.getInstance();
-    final updated = _savedPaths.where((p) => p != path).toList();
-    await prefs.setStringList(_prefsKey, updated);
-    setState(() => _savedPaths = updated);
+    if (!await confirmVoiceRemoval(context) || !mounted) return;
     try {
       final file = File(path);
       if (await file.exists()) await file.delete();
-    } catch (_) {}
+      final prefs = await SharedPreferences.getInstance();
+      final updated = _savedPaths.where((p) => p != path).toList();
+      if (!await prefs.setStringList(_prefsKey, updated))
+        throw StateError('index');
+      if (mounted) setState(() => _savedPaths = updated);
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not finish removing the recording. Please retry.',
+            ),
+          ),
+        );
+    }
   }
 
   String _labelFromPath(String path) {
@@ -156,10 +183,11 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: (_isRecording
-                                    ? SerevoColors.riskHigh
-                                    : SerevoColors.primary)
-                                .withValues(alpha: 0.18),
+                            color:
+                                (_isRecording
+                                        ? SerevoColors.riskHigh
+                                        : SerevoColors.primary)
+                                    .withValues(alpha: 0.18),
                             blurRadius: _isRecording ? 24 : 12,
                             spreadRadius: _isRecording ? 4 : 0,
                           ),
@@ -176,7 +204,9 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    _isRecording ? 'Tap to stop recording' : 'Tap to record voice entry',
+                    _isRecording
+                        ? 'Tap to stop recording'
+                        : 'Tap to record voice entry',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -218,15 +248,17 @@ class _VoiceJournalScreenState extends ConsumerState<VoiceJournalScreen> {
             if (_savedPaths.isNotEmpty) ...[
               Text(
                 'Saved voice recordings',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w900,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 12),
-              ..._savedPaths.map((path) => _RecordingTile(
-                    label: _labelFromPath(path),
-                    onDelete: () => _deleteEntry(path),
-                  )),
+              ..._savedPaths.map(
+                (path) => _RecordingTile(
+                  label: _labelFromPath(path),
+                  onDelete: () => _deleteEntry(path),
+                ),
+              ),
             ] else ...[
               Center(
                 child: Padding(
@@ -308,3 +340,25 @@ class _RecordingTile extends StatelessWidget {
     );
   }
 }
+
+Future<bool> confirmVoiceRemoval(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Delete recording?'),
+        content: const Text(
+          'This removes the audio from this device. The written journal entry stays.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Keep recording'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Delete audio'),
+          ),
+        ],
+      ),
+    ) ??
+    false;

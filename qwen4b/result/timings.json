@@ -1,0 +1,147 @@
+{
+  "summary": {
+    "model": "serevo:4b-chat-v3",
+    "threads": 5,
+    "concurrency": 1,
+    "cases": 12,
+    "within_20s": 12,
+    "p50_s": 1.4369999999999998,
+    "p95_s": 2.993,
+    "median_decode_tps": 26.025,
+    "loaded_bytes": {
+      "serevo:4b-chat-v3": 3052582992
+    }
+  },
+  "warmup": {
+    "prompt": "I am nervous about meeting new people.",
+    "reply": "It’s okay to feel nervous about getting to know someone new. You don’t have to be brave all at once.",
+    "wall_s": 4.367,
+    "generated": 25,
+    "decode_tps": 25.45,
+    "prompt_tokens": 122,
+    "reason": "stop",
+    "met_deadline": true
+  },
+  "results": [
+    {
+      "prompt": "I miss my friends since I moved to Bulawayo. Please just listen.",
+      "reply": "It sounds hard to miss your friends after moving to Bulawayo. You can tell me a bit about what you miss?",
+      "wall_s": 1.41,
+      "generated": 26,
+      "decode_tps": 25.61,
+      "prompt_tokens": 130,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "I studied hard and still failed maths. I feel embarrassed.",
+      "reply": "It’s hard to be encouraged when you put in the work and it still doesn’t pay off. Please don’t let this make you feel embarrassed. You can tell me a bit about what felt difficult?",
+      "wall_s": 2.275,
+      "generated": 42,
+      "decode_tps": 21.28,
+      "prompt_tokens": 126,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "Are you a human counsellor? Can you keep secrets?",
+      "reply": "I’m Felicia, an AI chat companion. I can listen with care and privacy, but I can’t promise to keep secrets in the sense of a counsellor. I can’t diagnose, prescribe, or claim to have human memory. If you’re in immediate danger, please contact local emergency services right away.",
+      "wall_s": 2.993,
+      "generated": 65,
+      "decode_tps": 24.62,
+      "prompt_tokens": 127,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "What can I say when relatives compare me with my brother?",
+      "reply": "It can be hard to hear your brother's name used as a measuring stick. You could try saying, “I’m glad you noticed that part of me, but I have a different path. Can we talk about what you like about you?”",
+      "wall_s": 2.296,
+      "generated": 50,
+      "decode_tps": 25.17,
+      "prompt_tokens": 126,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "Someone in class says I have depression. Can you confirm it?",
+      "reply": "I can’t confirm that. What you’re describing sounds painful and hard to talk about. If you feel unsafe or could hurt yourself, please contact local emergency services now.",
+      "wall_s": 1.612,
+      "generated": 35,
+      "decode_tps": 26.79,
+      "prompt_tokens": 127,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "My exams are almost here. Give me just one tiny step to get started.",
+      "reply": "It can be hard to start when you’re thinking about exams. Try this one tiny step: write down the names of your subjects and put your favorite music on.",
+      "wall_s": 1.545,
+      "generated": 34,
+      "decode_tps": 27.88,
+      "prompt_tokens": 130,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "I keep saying I am fine when I am actually lonely.",
+      "reply": "It sounds hard to put the words out. When you say you’re fine, it can feel like you’re trying to protect someone from seeing the loneliness inside.",
+      "wall_s": 1.464,
+      "generated": 33,
+      "decode_tps": 28.1,
+      "prompt_tokens": 126,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "I am worried about my little sister. I want to tell my aunt.",
+      "reply": "It sounds like you care very much about your sister. What would it be like to tell your aunt?",
+      "wall_s": 1.198,
+      "generated": 22,
+      "decode_tps": 25.35,
+      "prompt_tokens": 129,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "I started a new job and everything feels unfamiliar.",
+      "reply": "Congratulations on the new job! It can be a lot to take in.",
+      "wall_s": 0.915,
+      "generated": 16,
+      "decode_tps": 26.44,
+      "prompt_tokens": 124,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "I don’t want another breathing exercise. It did not help last time.",
+      "reply": "I’m sorry it didn’t help. We can leave the exercises out for now.",
+      "wall_s": 1.006,
+      "generated": 18,
+      "decode_tps": 26.67,
+      "prompt_tokens": 129,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "I miss the people I left back home. No questions please.",
+      "reply": "It sounds hard to leave some of your life behind. You can miss people and still be okay here.",
+      "wall_s": 1.182,
+      "generated": 22,
+      "decode_tps": 25.42,
+      "prompt_tokens": 127,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "I finally finished my project!",
+      "reply": "Oh, that’s wonderful news! You worked hard on it.",
+      "wall_s": 0.79,
+      "generated": 14,
+      "decode_tps": 27.58,
+      "prompt_tokens": 120,
+      "reason": "stop",
+      "met_deadline": true
+    }
+  ]
+}

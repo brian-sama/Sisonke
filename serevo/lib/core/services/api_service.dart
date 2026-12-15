@@ -29,16 +29,36 @@ class ApiService {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          // Add JWT token to requests
-          final token = await _secureStorage.read(key: AppConstants.tokenKey);
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
+          try {
+            if (options.path == '/auth/guest' ||
+                (options.path.startsWith('/chatbot/') &&
+                    options.data is Map &&
+                    options.data['deviceId'] != null &&
+                    !options.path.endsWith('/report'))) {
+              options.headers['X-Serevo-Guest'] = await _guestProof();
+            }
+            // Add JWT token to requests
+            final token = await _secureStorage.read(key: AppConstants.tokenKey);
+            if (token != null) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
+            handler.next(options);
+          } catch (_) {
+            handler.reject(
+              DioException(
+                requestOptions: options,
+                message: 'Could not read the secure session. Please retry.',
+              ),
+            );
           }
-          handler.next(options);
         },
         onError: (error, handler) async {
           // Handle token refresh
-          if (error.response?.statusCode == 401) {
+          if (error.response?.statusCode == 401 &&
+              error.requestOptions.extra['retried'] != true &&
+              !error.requestOptions.path.contains('/refresh') &&
+              error.requestOptions.data is! FormData) {
+            error.requestOptions.extra['retried'] = true;
             try {
               await _refreshToken();
               // Retry the original request
@@ -61,18 +81,6 @@ class ApiService {
         },
       ),
     );
-
-    // Add logging interceptor for debug mode
-    if (AppConstants.isDebugMode) {
-      _dio.interceptors.add(
-        LogInterceptor(
-          requestBody: true,
-          responseBody: true,
-          requestHeader: true,
-          responseHeader: false,
-        ),
-      );
-    }
   }
 
   // Authentication methods
@@ -138,6 +146,10 @@ class ApiService {
       );
 
       if (response.data['success']) {
+        await _secureStorage.write(
+          key: 'serevo.v4.bound',
+          value: response.data['data']['user']['id'],
+        );
         final token = response.data['data']['token'];
         final user = response.data['data']['user'];
 
@@ -160,6 +172,7 @@ class ApiService {
   }
 
   Future<void> logout() async {
+    await _secureStorage.delete(key: _memoryKey);
     try {
       await _secureStorage.delete(key: AppConstants.tokenKey);
       await _secureStorage.delete(key: AppConstants.userKey);
@@ -202,18 +215,47 @@ class ApiService {
         normalized;
   }
 
+  static Future<String>? _pendingProof;
+  Future<String> _guestProof() => _pendingProof ??= _readOrCreateProof()
+      .whenComplete(() => _pendingProof = null);
+
+  Future<String> _readOrCreateProof() async {
+    const key = 'serevo.v4.guestProof';
+    final existing = await _secureStorage.read(key: key);
+    if (existing != null) return existing;
+    final random = Random.secure();
+    final value = base64UrlEncode(
+      List<int>.generate(32, (_) => random.nextInt(256)),
+    ).replaceAll('=', '');
+    await _secureStorage.write(key: key, value: value);
+    return value;
+  }
+
   Future<void> ensureGuestSession() async {
     final token = await _secureStorage.read(key: AppConstants.tokenKey);
-    if (token != null && token.isNotEmpty) return;
+    if (token != null && token.isNotEmpty) {
+      final user = await getCurrentUser();
+      if (user?['isGuest'] == true &&
+          await _secureStorage.read(key: 'serevo.v4.bound') != user?['id']) {
+        await createGuestSession(await _guestDeviceId());
+      }
+      return;
+    }
 
     await createGuestSession(await _guestDeviceId());
   }
 
-  Future<String> _guestDeviceId() async {
+  static Future<String>? _pendingDevice;
+  Future<String> _guestDeviceId() => _pendingDevice ??= _readDevice()
+      .whenComplete(() => _pendingDevice = null);
+  Future<String> _readDevice() async {
     var deviceId = await _secureStorage.read(key: AppConstants.deviceIdKey);
     if (deviceId == null || deviceId.length < 10) {
-      final suffix = Random.secure().nextInt(0x7FFFFFFF).toRadixString(16);
-      deviceId = 'device-${DateTime.now().millisecondsSinceEpoch}-$suffix';
+      final random = Random.secure();
+      final suffix = base64UrlEncode(
+        List<int>.generate(24, (_) => random.nextInt(256)),
+      );
+      deviceId = 'device-$suffix';
       await _secureStorage.write(
         key: AppConstants.deviceIdKey,
         value: deviceId,
@@ -469,27 +511,167 @@ class ApiService {
     }
   }
 
+  static const _memoryKey = 'serevo.selected.memory.v1';
+  static const _chatStorageConsentKey = 'serevo.chat.storage.consent.v1';
+  Future<String> _memoryOwner() async {
+    final user = await getCurrentUser();
+    if (user?['id'] != null) return 'user:${user!['id']}';
+    if (await isAuthenticated) return '';
+    return 'guest:${await _guestDeviceId()}';
+  }
+
+  Future<bool> chatStorageConsent() async {
+    try {
+      final raw = await _secureStorage.read(key: _chatStorageConsentKey);
+      if (raw == null) return false;
+      final data = jsonDecode(raw) as Map;
+      final owner = await _memoryOwner();
+      if (owner.isEmpty || data['owner'] != owner) return false;
+      return data['enabled'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> disableLocalHistory() async {
+    await _secureStorage.delete(key: _chatStorageConsentKey);
+  }
+
+  Future<void> setChatStorageConsent(
+    bool enabled, {
+    bool purgeExisting = false,
+  }) async {
+    if (!enabled) await disableLocalHistory();
+    final owner = await _memoryOwner();
+    if (owner.isEmpty) throw const FormatException();
+    final payload = <String, dynamic>{
+      'storageConsent': enabled,
+      if (purgeExisting) 'purgeExisting': true,
+    };
+    if (!await isAuthenticated) payload['deviceId'] = await _guestDeviceId();
+    final result = await _dio.put('/chatbot/consent', data: payload);
+    final body = result.data;
+    final data = body is Map ? body['data'] : null;
+    if (body is! Map ||
+        body['success'] != true ||
+        data is! Map ||
+        data['storageConsent'] != enabled ||
+        (enabled && data['encryptionAtRest'] != true) ||
+        (purgeExisting && data['purgedSessions'] is! int) ||
+        await _memoryOwner() != owner) {
+      throw const ApiException('History settings could not be verified.');
+    }
+    if (enabled)
+      await _secureStorage.write(
+        key: _chatStorageConsentKey,
+        value: jsonEncode({'owner': owner, 'enabled': true}),
+      );
+  }
+
+  Future<Map<String, String>> chatMemory() async {
+    final value = await _secureStorage.read(key: _memoryKey);
+    if (value == null) return {};
+    final data = jsonDecode(value) as Map;
+    final owner = await _memoryOwner();
+    if (owner.isEmpty || data['owner'] != owner) return {};
+    return Map<String, String>.from(data['values'] as Map);
+  }
+
+  Future<void> saveChatMemory(Map<String, String> values) async {
+    if (values.isEmpty) {
+      await _secureStorage.delete(key: _memoryKey);
+      return;
+    }
+    final owner = await _memoryOwner();
+    if (owner.isEmpty) throw const FormatException();
+    await _secureStorage.write(
+      key: _memoryKey,
+      value: jsonEncode({'owner': owner, 'values': values}),
+    );
+  }
+
+  Future<void> deleteChat(String id) async {
+    final data = <String, dynamic>{'sessionId': id};
+    if (!await isAuthenticated) data['deviceId'] = await _guestDeviceId();
+    final r = await _dio.post('/chatbot/delete-chat', data: data);
+    if (r.data['success'] != true) throw const FormatException();
+  }
+
+  Future<void> rateReply(String rating) async {
+    await _dio.post('/chatbot/feedback', data: {'rating': rating});
+  }
+
   Future<Map<String, dynamic>> sendChatbotMessage({
     required String message,
     required String persona,
     String? sessionId,
     String? deviceId,
+    String mode = 'auto',
+    bool? storageConsent,
+    List<Map<String, String>>? ephemeralHistory,
+    void Function(String)? onPartial,
   }) async {
     try {
-      final payload = <String, dynamic>{'message': message, 'persona': persona};
-      if (sessionId != null) payload['sessionId'] = sessionId;
-      final token = await _secureStorage.read(key: AppConstants.tokenKey);
-      if (deviceId != null || token == null || token.isEmpty) {
-        payload['deviceId'] = deviceId ?? await _guestDeviceId();
+      final effectiveConsent =
+          storageConsent != false && await chatStorageConsent();
+      final data = <String, dynamic>{
+        'message': message,
+        'persona': persona,
+        'mode': mode,
+        'storageConsent': effectiveConsent,
+      };
+      if (effectiveConsent && sessionId != null) {
+        data['sessionId'] = sessionId;
       }
-
-      final response = await _dio.post('/chatbot/message', data: payload);
-
-      if (response.data['success']) {
-        return Map<String, dynamic>.from(response.data['data'] as Map);
-      } else {
-        throw ApiException(response.data['error'] ?? 'Chatbot request failed');
+      if (!effectiveConsent &&
+          ephemeralHistory != null &&
+          ephemeralHistory.isNotEmpty) {
+        final recent = ephemeralHistory.length > 10
+            ? ephemeralHistory.sublist(ephemeralHistory.length - 10)
+            : ephemeralHistory;
+        data['ephemeralHistory'] = recent.map((m) {
+          final rawContent = m['content'] ?? '';
+          return {
+            'sender': m['sender'] == 'user' ? 'user' : 'bot',
+            'content': rawContent.length > 600
+                ? rawContent.substring(0, 600)
+                : rawContent,
+          };
+        }).toList();
       }
+      if (deviceId != null || !await isAuthenticated) {
+        data['deviceId'] = deviceId ?? await _guestDeviceId();
+      }
+      try {
+        final saved = await chatMemory();
+        if (saved.isNotEmpty) data['memory'] = saved;
+      } catch (_) {
+        /* Missing local preferences must never block a message. */
+      }
+      final response = await _dio.post<ResponseBody>(
+        '/chatbot/message',
+        data: data,
+        options: Options(
+          responseType: ResponseType.stream,
+          headers: {'Accept': 'application/x-ndjson'},
+        ),
+      );
+      var text = '';
+      final lines = response.data!.stream
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter());
+      await for (final line in lines) {
+        if (line.trim().isEmpty) continue;
+        final event = jsonDecode(line) as Map;
+        if (event['delta'] is String) {
+          text += event['delta'] as String;
+          onPartial?.call(text);
+        } else if (event['success'] == true) {
+          return Map<String, dynamic>.from(event['data'] as Map);
+        }
+      }
+      throw const ApiException('Chat response ended early.');
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -526,7 +708,8 @@ class ApiService {
   Future<void> deleteAccount({String? password}) async {
     try {
       final payload = <String, dynamic>{'confirm': 'DELETE'};
-      if (password != null && password.isNotEmpty) payload['password'] = password;
+      if (password != null && password.isNotEmpty)
+        payload['password'] = password;
       await _dio.post('/account/delete', data: payload);
     } on DioException catch (e) {
       throw _handleDioError(e);
@@ -534,6 +717,8 @@ class ApiService {
     await logout();
     try {
       await _secureStorage.delete(key: AppConstants.deviceIdKey);
+      await _secureStorage.delete(key: 'serevo.v4.guestProof');
+      await _secureStorage.delete(key: 'serevo.v4.bound');
     } catch (_) {}
   }
 
@@ -699,6 +884,13 @@ class ApiService {
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
+  }
+
+  Future<List<Map<String, dynamic>>> caseMessages(String id) async {
+    final response = await _dio.get('/counselor/my-cases/$id/messages');
+    return (response.data['data'] as List)
+        .map((x) => Map<String, dynamic>.from(x as Map))
+        .toList();
   }
 
   Future<Map<String, dynamic>> sendCaseMessage({

@@ -11,40 +11,43 @@ class CheckInScreen extends StatelessWidget {
     return SerevoScaffold(
       title: 'Check-In',
       fallbackBackLocation: '/home',
+      actions: [
+        IconButton(
+          icon: const Icon(
+            Icons.health_and_safety_rounded,
+            color: SerevoColors.danger,
+          ),
+          tooltip: 'Urgent help',
+          onPressed: () => context.push('/emergency'),
+        ),
+      ],
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
-          const WellnessIllustrationCard(
-            title: 'Mind workouts',
-            body:
-                'Small tools for tracking, reflecting, breathing, and feeling supported.',
-            icon: Icons.spa_rounded,
-            color: SerevoColors.mint,
-          ),
-          const SizedBox(height: 22),
           const SoftSectionHeader(
             title: 'What would help right now?',
-            subtitle: 'Choose one gentle action. You can always come back.',
+            subtitle: 'Check in, write a thought or take a short break.',
           ),
           const SizedBox(height: 14),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 0.98,
+          AdaptiveToolGrid(
             children: [
               PastelToolCard(
-                title: 'Mood Tracker',
-                subtitle: 'Name the feeling',
+                title: 'Mood Check-In',
+                subtitle: 'Log how you feel now',
                 icon: Icons.mood_rounded,
-                color: SerevoColors.sky,
+                color: SerevoColors.primaryDim,
+                onTap: () => context.push('/check-in/reflection'),
+              ),
+              PastelToolCard(
+                title: 'Mood History',
+                subtitle: 'Trends & triggers',
+                icon: Icons.insights_rounded,
+                color: SerevoColors.secondaryDim,
                 onTap: () => context.push('/check-in/mood'),
               ),
               PastelToolCard(
                 title: 'Journal',
-                subtitle: 'Free, gratitude, worry',
+                subtitle: 'Write or record a thought',
                 icon: Icons.edit_note_rounded,
                 color: SerevoColors.lemon,
                 onTap: () => context.push('/check-in/journal'),
@@ -53,7 +56,7 @@ class CheckInScreen extends StatelessWidget {
                 title: '1 min Breathing',
                 subtitle: 'Slow the moment',
                 icon: Icons.self_improvement_rounded,
-                color: SerevoColors.sage,
+                color: SerevoColors.mint,
                 onTap: () => context.push('/breathing'),
               ),
               PastelToolCard(
@@ -70,18 +73,11 @@ class CheckInScreen extends StatelessWidget {
                 color: SerevoColors.lavender,
                 onTap: () => context.push('/check-in/recovery'),
               ),
-              PastelToolCard(
-                title: 'Serevo Friend',
-                subtitle: 'Talk it through',
-                icon: Icons.smart_toy_rounded,
-                color: SerevoColors.clay,
-                onTap: () => context.go('/e-friend'),
-              ),
             ],
           ),
           const SizedBox(height: 22),
           RoundedPrimaryButton(
-            label: 'Talk to someone',
+            label: 'Talk to a counsellor',
             icon: Icons.support_agent_rounded,
             onPressed: () => context.push('/talk-to-counselor'),
           ),

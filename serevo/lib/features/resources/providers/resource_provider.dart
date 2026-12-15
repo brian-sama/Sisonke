@@ -54,7 +54,8 @@ class ResourceListNotifier extends StateNotifier<ResourceListState> {
   String? _currentSearch;
   String? _currentLanguage;
 
-  ResourceListNotifier(this._resourceService) : super(const ResourceListState());
+  ResourceListNotifier(this._resourceService)
+    : super(const ResourceListState());
 
   Future<void> loadResources({
     String? category,
@@ -85,8 +86,8 @@ class ResourceListNotifier extends StateNotifier<ResourceListState> {
         offset: refresh ? 0 : state.currentOffset,
       );
 
-      final newResources = refresh 
-          ? response.resources 
+      final newResources = refresh
+          ? response.resources
           : [...state.resources, ...response.resources];
 
       state = state.copyWith(
@@ -95,7 +96,9 @@ class ResourceListNotifier extends StateNotifier<ResourceListState> {
         isLoadingMore: false,
         error: null,
         hasMore: response.hasMore,
-        currentOffset: refresh ? response.resources.length : state.currentOffset + response.resources.length,
+        currentOffset: refresh
+            ? response.resources.length
+            : state.currentOffset + response.resources.length,
       );
     } catch (e) {
       state = state.copyWith(
@@ -126,10 +129,7 @@ class ResourceListNotifier extends StateNotifier<ResourceListState> {
         currentOffset: state.currentOffset + response.resources.length,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingMore: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoadingMore: false, error: e.toString());
     }
   }
 
@@ -198,18 +198,17 @@ class ResourceNotifier extends StateNotifier<ResourceState> {
 
     try {
       final resource = await _resourceService.getResource(id);
-      final isBookmarked = await _resourceService.isResourceAvailableOffline(id);
-      
+      final isBookmarked = await _resourceService.isResourceAvailableOffline(
+        id,
+      );
+
       state = state.copyWith(
         resource: resource,
         isLoading: false,
         isBookmarked: isBookmarked,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
@@ -219,6 +218,7 @@ class ResourceNotifier extends StateNotifier<ResourceState> {
       state = state.copyWith(isBookmarked: true);
     } catch (e) {
       state = state.copyWith(error: e.toString());
+      rethrow;
     }
   }
 
@@ -228,6 +228,7 @@ class ResourceNotifier extends StateNotifier<ResourceState> {
       state = state.copyWith(isBookmarked: false);
     } catch (e) {
       state = state.copyWith(error: e.toString());
+      rethrow;
     }
   }
 
@@ -278,15 +279,9 @@ class CategoriesNotifier extends StateNotifier<CategoriesState> {
 
     try {
       final categories = await _resourceService.getResourceCategories();
-      state = state.copyWith(
-        categories: categories,
-        isLoading: false,
-      );
+      state = state.copyWith(categories: categories, isLoading: false);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
@@ -324,7 +319,8 @@ class OfflineResourcesState {
 class OfflineResourcesNotifier extends StateNotifier<OfflineResourcesState> {
   final ResourceService _resourceService;
 
-  OfflineResourcesNotifier(this._resourceService) : super(const OfflineResourcesState());
+  OfflineResourcesNotifier(this._resourceService)
+    : super(const OfflineResourcesState());
 
   Future<void> loadOfflineResources() async {
     if (state.isLoading) return;
@@ -333,15 +329,9 @@ class OfflineResourcesNotifier extends StateNotifier<OfflineResourcesState> {
 
     try {
       final resources = await _resourceService.getOfflineResources();
-      state = state.copyWith(
-        resources: resources,
-        isLoading: false,
-      );
+      state = state.copyWith(resources: resources, isLoading: false);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
@@ -363,28 +353,38 @@ class OfflineResourcesNotifier extends StateNotifier<OfflineResourcesState> {
 }
 
 // Provider declarations
-final resourceListProvider = StateNotifierProvider<ResourceListNotifier, ResourceListState>((ref) {
-  final resourceService = ref.watch(resourceServiceProvider);
-  return ResourceListNotifier(resourceService);
-});
+final resourceListProvider =
+    StateNotifierProvider<ResourceListNotifier, ResourceListState>((ref) {
+      final resourceService = ref.watch(resourceServiceProvider);
+      return ResourceListNotifier(resourceService);
+    });
 
-final resourceProvider = StateNotifierProvider.family<ResourceNotifier, ResourceState, String>((ref, resourceId) {
-  final resourceService = ref.watch(resourceServiceProvider);
-  return ResourceNotifier(resourceService);
-});
+final resourceProvider =
+    StateNotifierProvider.family<ResourceNotifier, ResourceState, String>((
+      ref,
+      resourceId,
+    ) {
+      final resourceService = ref.watch(resourceServiceProvider);
+      return ResourceNotifier(resourceService);
+    });
 
-final categoriesProvider = StateNotifierProvider<CategoriesNotifier, CategoriesState>((ref) {
-  final resourceService = ref.watch(resourceServiceProvider);
-  return CategoriesNotifier(resourceService);
-});
+final categoriesProvider =
+    StateNotifierProvider<CategoriesNotifier, CategoriesState>((ref) {
+      final resourceService = ref.watch(resourceServiceProvider);
+      return CategoriesNotifier(resourceService);
+    });
 
-final offlineResourcesProvider = StateNotifierProvider<OfflineResourcesNotifier, OfflineResourcesState>((ref) {
-  final resourceService = ref.watch(resourceServiceProvider);
-  return OfflineResourcesNotifier(resourceService);
-});
+final offlineResourcesProvider =
+    StateNotifierProvider<OfflineResourcesNotifier, OfflineResourcesState>((
+      ref,
+    ) {
+      final resourceService = ref.watch(resourceServiceProvider);
+      return OfflineResourcesNotifier(resourceService);
+    });
 
 // Search provider
-final searchResultsProvider = StateNotifierProvider<ResourceListNotifier, ResourceListState>((ref) {
-  final resourceService = ref.watch(resourceServiceProvider);
-  return ResourceListNotifier(resourceService);
-});
+final searchResultsProvider =
+    StateNotifierProvider<ResourceListNotifier, ResourceListState>((ref) {
+      final resourceService = ref.watch(resourceServiceProvider);
+      return ResourceListNotifier(resourceService);
+    });

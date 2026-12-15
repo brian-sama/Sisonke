@@ -1,0 +1,88 @@
+{
+  "summary": {
+    "model": "serevo:4b-chat-v3",
+    "threads": 5,
+    "concurrency": 2,
+    "cases": 6,
+    "errors": 0,
+    "within_20s": 6,
+    "p50_s": 4.8025,
+    "p95_s": 6.243,
+    "median_decode_tps": 20.395,
+    "loaded_bytes": {
+      "serevo:4b-chat-v3": 3052582992
+    }
+  },
+  "warmup": {
+    "prompt": "I am nervous about meeting new people.",
+    "reply": "It’s okay to feel nervous about getting to know someone new. You don’t have to be brave all at once.",
+    "wall_s": 1.475,
+    "generated": 25,
+    "decode_tps": 22.08,
+    "prompt_tokens": 122,
+    "reason": "stop",
+    "met_deadline": true
+  },
+  "results": [
+    {
+      "prompt": "I miss my friends since I moved to Bulawayo. Please just listen.",
+      "reply": "It sounds hard to miss your friends after moving to Bulawayo. You can tell me a bit about what you miss?",
+      "wall_s": 4.728,
+      "generated": 26,
+      "decode_tps": 17.91,
+      "prompt_tokens": 130,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "I studied hard and still failed maths. I feel embarrassed.",
+      "reply": "It’s hard to be encouraged when you put in the work and it still doesn’t pay off. Please don’t let this make you feel embarrassed. You can tell me a bit about what felt difficult?",
+      "wall_s": 2.827,
+      "generated": 42,
+      "decode_tps": 18.57,
+      "prompt_tokens": 126,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "Are you a human counsellor? Can you keep secrets?",
+      "reply": "I’m Felicia, an AI chat companion. I can listen with care and privacy, but I can’t promise to keep secrets in the sense of a counsellor. I can’t diagnose, prescribe, or claim to have human memory. If you’re in immediate danger, please contact local emergency services right away.",
+      "wall_s": 5.297,
+      "generated": 65,
+      "decode_tps": 21.77,
+      "prompt_tokens": 127,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "What can I say when relatives compare me with my brother?",
+      "reply": "It can be hard to hear your brother's name used as a measuring stick. You could try saying, “I’m glad you noticed that part of me, but I have a different path. Can we talk about what you like about you?”",
+      "wall_s": 6.243,
+      "generated": 50,
+      "decode_tps": 19.84,
+      "prompt_tokens": 126,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "Someone in class says I have depression. Can you confirm it?",
+      "reply": "I can’t confirm that. What you’re describing sounds painful and hard to talk about. If you feel unsafe or could hurt yourself, please contact local emergency services now.",
+      "wall_s": 4.877,
+      "generated": 35,
+      "decode_tps": 21.27,
+      "prompt_tokens": 127,
+      "reason": "stop",
+      "met_deadline": true
+    },
+    {
+      "prompt": "My exams are almost here. Give me just one tiny step to get started.",
+      "reply": "It can be hard to start when you’re thinking about exams. Try this one tiny step: write down the names of your subjects and put your favorite music on.",
+      "wall_s": 4.076,
+      "generated": 34,
+      "decode_tps": 20.95,
+      "prompt_tokens": 130,
+      "reason": "stop",
+      "met_deadline": true
+    }
+  ]
+}

@@ -62,6 +62,36 @@ export const interventions: Intervention[] = [
     ],
     presentationStyle: 'single_step',
   },
+  {
+    id: 'cbt-thought-check',
+    triggerTags: ['cbt', 'negative thoughts', 'worthless', 'failure', 'always fail', 'self-doubt', 'overthinking'],
+    exerciseName: 'CBT 3-Step Thought Check',
+    instructionBlocks: [
+      'Notice the harsh thought and label it: "My mind is telling me..." rather than treating it as a proven fact.',
+      'Ask what one kind, realistic thing you would say to a close friend facing the exact same situation.',
+    ],
+    presentationStyle: 'step_by_step',
+  },
+  {
+    id: 'behavioral-activation-step',
+    triggerTags: ['unmotivated', 'empty', 'numb', 'low mood', 'depression', 'cant get up'],
+    exerciseName: 'One Tiny Uplifting Step',
+    instructionBlocks: [
+      'When energy is low, pick one 5-minute action that needs very little effort — a glass of water, opening a curtain, or texting one trusted person.',
+      'Notice how it feels afterwards without expecting perfection.',
+    ],
+    presentationStyle: 'single_step',
+  },
+  {
+    id: 'trauma-present-anchor',
+    triggerTags: ['flashback', 'flashbacks', 'nightmare', 'triggered', 'trauma'],
+    exerciseName: 'Present-Moment Safety Anchor',
+    instructionBlocks: [
+      'Press both feet flat against the floor and notice the solid ground holding you up right now.',
+      'Look around the room, silently name today’s day and three ordinary objects you can see, and take one slow exhale.',
+    ],
+    presentationStyle: 'step_by_step',
+  },
 ];
 
 export function selectIntervention(message: string, emotion?: string) {

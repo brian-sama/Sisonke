@@ -1,0 +1,32 @@
+{
+  "preset": "gemma4-12b",
+  "config": {
+    "hf_model": "unsloth/gemma-4-12b-it-unsloth-bnb-4bit",
+    "ollama_tag": "serevo-gemma4-12b",
+    "max_seq_length": 4096,
+    "lora_r": 16,
+    "lora_alpha": 16,
+    "lr": 0.00015,
+    "num_ctx": 8192,
+    "num_predict": 512
+  },
+  "dataset_report": {
+    "train_rows": 1150,
+    "val_rows": 70,
+    "eval_rows": 56,
+    "holdout_overlap": 0,
+    "domain_counts": {
+      "cbt_coping": 1150,
+      "relationships": 1150,
+      "zimbabwe_youth_context": 1150,
+      "emotional_intelligence": 679,
+      "grief_bereavement": 100,
+      "academic_pressure": 122,
+      "crisis_self_harm": 3,
+      "anxiety_depression": 56,
+      "substance_misuse": 14,
+      "trauma_informed": 10
+    },
+    "missing_domains": []
+  }
+}

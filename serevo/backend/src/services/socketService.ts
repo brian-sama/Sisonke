@@ -78,7 +78,7 @@ export class SocketService {
       }
 
       const canAccessCase = async (caseId: string) => {
-        if (isAdmin) return true;
+
         const [caseRecord] = await db
           .select({ id: counselorCases.id })
           .from(counselorCases)
@@ -114,14 +114,8 @@ export class SocketService {
           socket.emit('case:error', { caseId: data?.caseId, error: 'Case access denied' });
           return;
         }
-        // Broadcast to everyone in the case room EXCEPT the sender
-        socket.to(`case:${data.caseId}`).emit('new_message', {
-          caseId: data.caseId,
-          senderId: user.id,
-          senderRole: roles[0] || 'user',
-          content: data.content,
-          timestamp: new Date().toISOString()
-        });
+        // Use authenticated, persisted REST messages. Never broadcast an unpersisted draft.
+        socket.emit('case:error',{caseId:data.caseId,error:'Use the case messages endpoint.'});
       });
 
       socket.on('disconnect', () => {
@@ -178,13 +172,11 @@ export class SocketService {
     }
   }
 
-  static emitCaseEvent(caseId: string, userId: string | null | undefined, event: string, data: any) {
-    if (this.io) {
-      this.io.to(`case:${caseId}`).emit(event, data);
-      this.io.to('staff').emit(event, data);
-      if (userId) this.io.to(`user:${userId}`).emit(event, data);
-      this.io.to('staff').emit('dashboard:update', { type: 'counselor_case', event, caseId, data });
-    }
+  static emitCaseEvent(caseId:string,userId:string|null|undefined,event:string,_data:unknown){
+    if (!this.io) return;
+    // Clients reload via authenticated HTTP, resolving the current assignment on each read.
+    if (userId) this.io.to(`user:${userId}`).emit(event,{caseId});
+    this.io.to('staff').emit('dashboard:update',{type:'counselor_case',event});
   }
 
   /**

@@ -1,0 +1,44 @@
+[
+  {
+    "language": "sn",
+    "message": "Nditeerere chete. Ndaneta nebasa rechikoro.",
+    "reply": "Ndiri kukuteerera.",
+    "provider": "rules",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "nd",
+    "message": "Ngilalele nje. Ngidiniwe namuhla.",
+    "reply": "Ngikulalele.",
+    "provider": "rules",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "mixed",
+    "message": "Ndafara, I passed my O-Levels today!",
+    "reply": "Nawo mufara! That is great news.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "en-ZW",
+    "message": "I missed the last kombi and got home late. Please just listen.",
+    "reply": "It was tiring to miss the kombi and get home late. I’m listening.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "en",
+    "message": "My friend borrowed my headphones and broke them. Please just listen.",
+    "reply": "I hear about your friend breaking the headphones. It can be hard to deal with that.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "en",
+    "message": "Actually, the interview is on Thursday, not Tuesday. Which day is it?",
+    "reply": "The interview is on Thursday.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  }
+]

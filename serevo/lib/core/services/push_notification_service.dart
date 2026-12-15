@@ -32,7 +32,7 @@ class PushNotificationService {
 
       await _localNotifications.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('ic_stat_serevo'),
           iOS: DarwinInitializationSettings(),
         ),
       );
@@ -55,13 +55,8 @@ class PushNotificationService {
         // Lock-screen privacy (audit §3.1 C & §5.5): never expose counselling,
         // journal, or mental-health details on a locked screen. Use neutral
         // copy and Android NotificationVisibility.private.
-        final isSensitive = message.data['sensitive'] != 'false';
-        final safeTitle = isSensitive
-            ? 'Serevo'
-            : (notification.title ?? 'Serevo');
-        final safeBody = isSensitive
-            ? 'You have a new update. Open the app to view.'
-            : (notification.body ?? 'Open Serevo to view.');
+        const safeTitle = 'Serevo';
+        const safeBody = 'You have an update. Open the app to view it.';
 
         _localNotifications.show(
           id: notification.hashCode,

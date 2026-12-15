@@ -7,10 +7,10 @@ export const systemFallbacks = {
 
 export const greetings = {
   calm: [
-    "Hey. I'm here with you today. What's been on your mind?",
-    "Hi there. I'm glad you reached out. How are things feeling right now?",
-    "Hey. Take a deep breath. I'm here to listen whenever you're ready.",
-    "Hello. You don't have to carry it all alone today. What's going on?",
+    "Hey! What are we chatting about today?",
+    "Hi there. How’s your day going?",
+    "Hey, good to see you here. What’s on your mind?",
+    "Hello! We can talk about anything, big or small.",
   ],
   warm_local: [
     'Sawubona. How is your heart today?',

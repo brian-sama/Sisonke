@@ -1,3 +1,6 @@
+import { rm } from 'fs/promises';
+import path from 'path';
+import { voiceDir } from '../services/voice';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
@@ -29,7 +32,7 @@ const STAFF_MESSAGE =
  * (case notes, programmes) belong to other people as well.
  */
 export async function deletePersonalAccount(userId: string): Promise<DeletionResult> {
-  return client.begin(async (sql) => {
+  const outcome=await client.begin(async (sql) => {
     const [user] = await sql`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
     if (!user) return { ok: false, status: 404, error: 'Account not found.' } as const;
 
@@ -83,9 +86,11 @@ export async function deletePersonalAccount(userId: string): Promise<DeletionRes
     // No identifiers are kept: the audit row only records that a deletion happened.
     await sql`
       INSERT INTO audit_logs (action, entity_type, metadata)
-      VALUES ('account.self_deleted', 'user', ${sql.json({ at: new Date().toISOString() })})`;
+      VALUES ('account.self_deleted', 'user', jsonb_build_object('at', CURRENT_TIMESTAMP))`;
     return { ok: true } as const;
   });
+  if(outcome.ok)await rm(path.join(voiceDir,userId),{recursive:true,force:true});
+  return outcome;
 }
 
 const InAppDeleteSchema = z.object({

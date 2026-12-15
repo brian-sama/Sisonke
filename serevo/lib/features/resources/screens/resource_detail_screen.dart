@@ -45,25 +45,25 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
               onSelected: (value) =>
                   _handleMenuAction(value, resourceState.resource!),
               itemBuilder: (context) => [
-                if (resourceState.resource!.isOfflineAvailable)
+                if (resourceState.isBookmarked)
                   PopupMenuItem(
                     value: 'remove_offline',
                     child: Row(
                       children: const [
                         Icon(Icons.offline_pin_outlined),
                         SizedBox(width: AppConstants.spacingSmall),
-                        Text('Remove from Offline'),
+                        Text('Remove bookmark'),
                       ],
                     ),
                   )
-                else
+                else if (resourceState.resource!.isOfflineAvailable)
                   PopupMenuItem(
                     value: 'download_offline',
                     child: Row(
                       children: const [
                         Icon(Icons.download),
                         SizedBox(width: AppConstants.spacingSmall),
-                        Text('Download for Offline'),
+                        Text('Save to bookmarks offline'),
                       ],
                     ),
                   ),
@@ -150,7 +150,8 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
           const SizedBox(height: AppConstants.spacingLarge),
 
           // Offline indicator
-          if (resource.isOfflineAvailable) _buildOfflineIndicator(),
+          if (ref.watch(resourceProvider(widget.resourceId)).isBookmarked)
+            _buildOfflineIndicator(),
         ],
       ),
     );
@@ -399,7 +400,7 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
         break;
 
       case 'share':
-        final uri = Uri.parse('https://serevo.mmpzmne.co.zw/resources/${resource.id}');
+        final uri = Uri.parse('https://serevo.app/resources/${resource.id}');
         if (await canLaunchUrl(uri)) {
           await launchUrl(uri);
         } else {

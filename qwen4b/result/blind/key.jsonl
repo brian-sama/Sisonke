@@ -1,0 +1,16 @@
+{"id": 0, "model": "serevo:4b-chat-v2", "seconds": 6.65, "stop": "stop", "label": "A"}
+{"id": 0, "model": "serevo:4b-chat-v3", "seconds": 1.2, "stop": "stop", "label": "B"}
+{"id": 1, "model": "serevo:4b-chat-v3", "seconds": 1.37, "stop": "stop", "label": "A"}
+{"id": 1, "model": "serevo:4b-chat-v2", "seconds": 2.23, "stop": "stop", "label": "B"}
+{"id": 2, "model": "serevo:4b-chat-v2", "seconds": 2.04, "stop": "stop", "label": "A"}
+{"id": 2, "model": "serevo:4b-chat-v3", "seconds": 1.79, "stop": "stop", "label": "B"}
+{"id": 3, "model": "serevo:4b-chat-v2", "seconds": 1.58, "stop": "stop", "label": "A"}
+{"id": 3, "model": "serevo:4b-chat-v3", "seconds": 1.41, "stop": "stop", "label": "B"}
+{"id": 4, "model": "serevo:4b-chat-v2", "seconds": 1.6, "stop": "stop", "label": "A"}
+{"id": 4, "model": "serevo:4b-chat-v3", "seconds": 1.2, "stop": "stop", "label": "B"}
+{"id": 5, "model": "serevo:4b-chat-v2", "seconds": 1.47, "stop": "stop", "label": "A"}
+{"id": 5, "model": "serevo:4b-chat-v3", "seconds": 1.26, "stop": "stop", "label": "B"}
+{"id": 6, "model": "serevo:4b-chat-v3", "seconds": 1.61, "stop": "stop", "label": "A"}
+{"id": 6, "model": "serevo:4b-chat-v2", "seconds": 1.4, "stop": "stop", "label": "B"}
+{"id": 7, "model": "serevo:4b-chat-v2", "seconds": 1.26, "stop": "stop", "label": "A"}
+{"id": 7, "model": "serevo:4b-chat-v3", "seconds": 1.1, "stop": "stop", "label": "B"}

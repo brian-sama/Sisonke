@@ -1,3 +1,6 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../core/services/owner.dart';
+import '../../journal/services/journal_encryption_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serevo/core/services/local_database_service.dart';
 import 'package:serevo/core/services/providers.dart';
@@ -18,9 +21,30 @@ class MoodNotifier extends StateNotifier<List<MoodEntry>> {
     loadMoods();
   }
 
+  final _crypto = JournalEncryptionService();
   Future<void> loadMoods() async {
     final moods = await _dbService.getAllMoods();
-    state = moods;
+    final owner = await currentOwner(const FlutterSecureStorage());
+    final tag = await _crypto.ownerTag(owner);
+    final visible = <MoodEntry>[];
+    for (final entry in moods) {
+      final owned = entry.tags.where((t) => t.startsWith('owner:'));
+      if (owned.isEmpty ? owner != 'anonymous_local' : !owned.contains(tag))
+        continue;
+      final tags = <String>[];
+      for (final t in entry.tags) {
+        if (!t.startsWith('owner:')) tags.add(await _crypto.decryptField(t));
+      }
+      visible.add(
+        entry.copyWith(
+          note: entry.note == null
+              ? null
+              : await _crypto.decryptField(entry.note!),
+          tags: tags,
+        ),
+      );
+    }
+    state = visible;
   }
 
   Future<void> addMood({
@@ -34,8 +58,13 @@ class MoodNotifier extends StateNotifier<List<MoodEntry>> {
       mood: mood,
       timestamp: DateTime.now(),
       energyLevel: energyLevel,
-      note: note,
-      tags: tags,
+      note: note == null ? null : await _crypto.encryptField(note),
+      tags: [
+        await _crypto.ownerTag(
+          await currentOwner(const FlutterSecureStorage()),
+        ),
+        for (final t in tags) await _crypto.encryptField(t),
+      ],
     );
 
     await _dbService.saveMood(entry);

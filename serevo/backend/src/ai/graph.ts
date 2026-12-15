@@ -11,6 +11,8 @@ import { counselorEscalationNode } from './nodes/counselorEscalationNode';
 import { ruleFallbackNode } from './nodes/ruleFallbackNode';
 
 const SerevoState = Annotation.Root({
+  mode: Annotation<SerevoGraphState['mode']>(),
+  memory: Annotation<SerevoGraphState['memory']>(),
   userId: Annotation<string | undefined>(),
   deviceId: Annotation<string | undefined>(),
   sessionId: Annotation<string | undefined>(),

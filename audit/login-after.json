@@ -1,0 +1,44 @@
+[
+  {
+    "width": 320,
+    "violations": [],
+    "passed": 15,
+    "manual": 1,
+    "overflow": false,
+    "logo": 512,
+    "formWidth": 248,
+    "focus": [
+      "admin-email",
+      "admin-password",
+      "BUTTON"
+    ]
+  },
+  {
+    "width": 390,
+    "violations": [],
+    "passed": 15,
+    "manual": 1,
+    "overflow": false,
+    "logo": 512,
+    "formWidth": 318,
+    "focus": [
+      "admin-email",
+      "admin-password",
+      "BUTTON"
+    ]
+  },
+  {
+    "width": 1440,
+    "violations": [],
+    "passed": 15,
+    "manual": 0,
+    "overflow": false,
+    "logo": 512,
+    "formWidth": 368,
+    "focus": [
+      "admin-email",
+      "admin-password",
+      "BUTTON"
+    ]
+  }
+]

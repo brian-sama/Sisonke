@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serevo/core/services/api_service.dart';
@@ -27,28 +28,46 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen> {
     _initializeChat();
   }
 
+  final _api = ApiService();
+  final _socket = ChatService();
+  StreamSubscription<Map<String, dynamic>>? _updates;
+  Timer? _poll;
+  bool _busy = false;
+  int _seq = 0;
   Future<void> _initializeChat() async {
-    final api = ApiService();
-    final token = await api.getCurrentToken();
-    final user = await api.getCurrentUser();
-
-    if (token != null && mounted) {
-      _userId = user?['id'];
-      final chatService = ref.read(chatServiceProvider);
-      chatService.connect(token);
-      chatService.joinCase(widget.caseId);
-
-      setState(() => _isConnected = true);
-
-      // Listen for new messages
-      chatService.messages.listen((msg) {
-        if (msg['caseId'] == widget.caseId && mounted) {
-          setState(() {
-            _messages.add(msg);
-          });
-          _scrollToBottom();
-        }
+    final token = await _api.getCurrentToken();
+    final user = await _api.getCurrentUser();
+    if (!mounted) return;
+    _userId = user?['id'];
+    if (token != null) {
+      _socket.connect(token);
+      _updates = _socket.caseUpdates.listen((event) {
+        if (mounted && event['caseId'] == widget.caseId) _reload();
       });
+    }
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) _reload();
+    });
+    await _reload();
+  }
+
+  Future<void> _reload() async {
+    final seq = ++_seq;
+    try {
+      final messages = await _api.caseMessages(widget.caseId);
+      if (!mounted || seq != _seq) return;
+      final changed =
+          messages.isNotEmpty &&
+          (_messages.isEmpty || messages.last['id'] != _messages.last['id']);
+      setState(() {
+        _messages
+          ..clear()
+          ..addAll(messages);
+        _isConnected = true;
+      });
+      if (changed) _scrollToBottom();
+    } catch (_) {
+      if (mounted && seq == _seq) setState(() => _isConnected = false);
     }
   }
 
@@ -66,30 +85,30 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen> {
 
   Future<void> _send() async {
     final text = _messageController.text.trim();
-    if (text.isEmpty) return;
-
-    setState(() {
-      _messages.add({
-        'content': text,
-        'senderId': _userId,
-        'senderRole': 'user',
-        'timestamp': DateTime.now().toIso8601String(),
-      });
-      _messageController.clear();
-    });
+    if (text.isEmpty || _busy) return;
+    _busy = true;
     try {
-      await ApiService().sendCaseMessage(caseId: widget.caseId, content: text);
-    } catch (_) {
+      await _api.sendCaseMessage(caseId: widget.caseId, content: text);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Message could not be saved.')),
-      );
+      if (_messageController.text.trim() == text) _messageController.clear();
+      await _reload();
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Delivery unconfirmed. Refresh before retrying.'),
+          ),
+        );
+    } finally {
+      _busy = false;
     }
-    _scrollToBottom();
   }
 
   @override
   void dispose() {
+    _updates?.cancel();
+    _poll?.cancel();
+    _socket.disconnect();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -101,20 +120,13 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen> {
       appBar: SerevoAppBar(
         title: widget.title,
         actions: [
-          if (_isConnected)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Icon(Icons.circle, color: Colors.green, size: 12),
-            )
-          else
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: SizedBox(
-                width: 12,
-                height: 12,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
+          IconButton(
+            tooltip: _isConnected
+                ? 'Refresh messages'
+                : 'Retry loading messages',
+            onPressed: _reload,
+            icon: Icon(_isConnected ? Icons.refresh : Icons.sync_problem),
+          ),
         ],
       ),
       body: Column(
@@ -131,7 +143,8 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen> {
                     itemCount: _messages.length,
                     itemBuilder: (context, index) {
                       final msg = _messages[index];
-                      final isMe = msg['senderId'] == _userId;
+                      final isMe =
+                          _userId != null && msg['senderUserId'] == _userId;
                       return _ChatBubble(
                         content: msg['content'],
                         isMe: isMe,
@@ -236,7 +249,9 @@ class _ChatBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: isMe
               ? theme.colorScheme.primary
-              : (isDark ? theme.colorScheme.surfaceContainerHigh : Colors.white),
+              : (isDark
+                    ? theme.colorScheme.surfaceContainerHigh
+                    : Colors.white),
           borderRadius: BorderRadius.circular(18).copyWith(
             bottomRight: isMe
                 ? const Radius.circular(0)
@@ -273,7 +288,9 @@ class _ChatBubble extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w900,
-                    color: isDark ? theme.colorScheme.secondary : theme.colorScheme.secondary,
+                    color: isDark
+                        ? theme.colorScheme.secondary
+                        : theme.colorScheme.secondary,
                   ),
                 ),
               ),
@@ -282,7 +299,9 @@ class _ChatBubble extends StatelessWidget {
               style: TextStyle(
                 color: isMe
                     ? (isDark ? const Color(0xFF10131C) : Colors.white)
-                    : (isDark ? theme.colorScheme.onSurface : const Color(0xFF14213D)),
+                    : (isDark
+                          ? theme.colorScheme.onSurface
+                          : const Color(0xFF14213D)),
                 fontWeight: FontWeight.w600,
                 height: 1.3,
               ),
@@ -311,7 +330,9 @@ class _InputArea extends StatelessWidget {
         color: isDark ? theme.colorScheme.surfaceContainerHigh : Colors.white,
         border: Border(
           top: BorderSide(
-            color: isDark ? theme.colorScheme.outlineVariant : Colors.grey.shade200,
+            color: isDark
+                ? theme.colorScheme.outlineVariant
+                : Colors.grey.shade200,
           ),
         ),
       ),
@@ -322,25 +343,35 @@ class _InputArea extends StatelessWidget {
               child: TextField(
                 controller: controller,
                 style: TextStyle(
-                  color: isDark ? theme.colorScheme.onSurface : const Color(0xFF14213D),
+                  color: isDark
+                      ? theme.colorScheme.onSurface
+                      : const Color(0xFF14213D),
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Type your message...',
                   hintStyle: TextStyle(
-                    color: (isDark ? theme.colorScheme.onSurface : const Color(0xFF14213D)).withValues(alpha: 0.55),
+                    color:
+                        (isDark
+                                ? theme.colorScheme.onSurface
+                                : const Color(0xFF14213D))
+                            .withValues(alpha: 0.55),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
                     borderSide: BorderSide(
-                      color: isDark ? theme.colorScheme.outlineVariant : const Color(0xFFCCD5D1),
+                      color: isDark
+                          ? theme.colorScheme.outlineVariant
+                          : const Color(0xFFCCD5D1),
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
                     borderSide: BorderSide(
-                      color: isDark ? theme.colorScheme.outlineVariant : const Color(0xFFCCD5D1),
+                      color: isDark
+                          ? theme.colorScheme.outlineVariant
+                          : const Color(0xFFCCD5D1),
                     ),
                   ),
                   filled: true,

@@ -1,3 +1,4 @@
+import { ownsVoice } from '../services/voice';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
@@ -659,6 +660,9 @@ router.post('/counselor-cases/:id/messages', dashboardAccess, asyncHandler(async
   const content = String(req.body.content || '').trim();
   const messageType = String(req.body.messageType || 'text');
   const mediaUrl = req.body.mediaUrl ? String(req.body.mediaUrl) : undefined;
+  if ((mediaUrl || messageType==='voice_note') && (messageType!=='voice_note' || !ownsVoice(req.user!.id,mediaUrl))) {
+    return res.status(400).json({success:false,error:'Please upload a valid voice recording before sending.'});
+  }
 
   if (!content && !mediaUrl) {
     return res.status(400).json({ success: false, error: 'Content or media is required' });

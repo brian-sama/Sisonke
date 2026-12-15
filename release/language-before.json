@@ -1,0 +1,45 @@
+[
+  {
+    "language": "sn",
+    "message": "Nditeerere chete. Ndaneta nebasa rechikoro.",
+    "reply": "I hear you, friend. I'm listening closely without any judgment. What feels like the part carrying the most weight right now?",
+    "provider": "rules",
+    "reason": "incomplete_output",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "nd",
+    "message": "Ngilalele nje. Ngidiniwe namuhla.",
+    "reply": "Ndifuna ngilalele nje. Njengoba uvele, ukudlala nje kungase kube nzima kakhulu.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "mixed",
+    "message": "Ndafara, I passed my O-Levels today!",
+    "reply": "That is great news! Congratulations on passing your O-Levels.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "en-ZW",
+    "message": "I missed the last kombi and got home late. Please just listen.",
+    "reply": "It’s hard to get home on time when you miss the kombi. I’m listening.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "en",
+    "message": "My friend borrowed my headphones and broke them. Please just listen.",
+    "reply": "It hurts to lose something you care about. You can tell me about your friend if you want.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  },
+  {
+    "language": "en",
+    "message": "Actually, the interview is on Thursday, not Tuesday. Which day is it?",
+    "reply": "The interview is on Thursday.",
+    "provider": "ollama",
+    "requiresHumanReview": true
+  }
+]

@@ -121,8 +121,9 @@ class _CounselorRequestScreenState extends State<CounselorRequestScreen> {
                         child: Text('Callback request'),
                       ),
                     ],
-                    onChanged: (value) =>
-                        setState(() => _contactMethod = value ?? _contactMethod),
+                    onChanged: (value) => setState(
+                      () => _contactMethod = value ?? _contactMethod,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -134,8 +135,8 @@ class _CounselorRequestScreenState extends State<CounselorRequestScreen> {
                     labelText: _contactMethod == 'voice_note'
                         ? 'Optional: What is this voice note about?'
                         : _contactMethod == 'callback'
-                            ? 'Optional: What should we call you about?'
-                            : 'What should the counselor know?',
+                        ? 'Optional: What should we call you about?'
+                        : 'What should the counselor know?',
                     prefixIcon: const Icon(Icons.notes_rounded),
                   ),
                 ),
@@ -156,8 +157,8 @@ class _CounselorRequestScreenState extends State<CounselorRequestScreen> {
               _contactMethod == 'voice_note'
                   ? 'Continue to record voice note'
                   : _contactMethod == 'callback'
-                      ? 'Continue to number input'
-                      : 'Create tracked case',
+                  ? 'Continue to number input'
+                  : 'Create tracked case',
             ),
           ),
           const SizedBox(height: 12),
@@ -520,7 +521,8 @@ class _VoiceNoteRecorderScreenState extends State<VoiceNoteRecorderScreen> {
     try {
       if (await _audioRecorder.hasPermission()) {
         final tempDir = await getTemporaryDirectory();
-        _recordedFilePath = '${tempDir.path}/vn_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        _recordedFilePath =
+            '${tempDir.path}/vn_${DateTime.now().millisecondsSinceEpoch}.m4a';
 
         await _audioRecorder.start(
           const RecordConfig(encoder: AudioEncoder.aacLc),
@@ -541,7 +543,9 @@ class _VoiceNoteRecorderScreenState extends State<VoiceNoteRecorderScreen> {
           }
         });
 
-        _waveformTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+        _waveformTimer = Timer.periodic(const Duration(milliseconds: 100), (
+          timer,
+        ) {
           if (mounted) {
             setState(() {
               _waveform.add(_random.nextDouble() * 0.8 + 0.2);
@@ -557,7 +561,7 @@ class _VoiceNoteRecorderScreenState extends State<VoiceNoteRecorderScreen> {
     }
   }
 
-  void _stopRecording() async {
+  Future<void> _stopRecording() async {
     _timer?.cancel();
     _waveformTimer?.cancel();
     try {
@@ -565,13 +569,11 @@ class _VoiceNoteRecorderScreenState extends State<VoiceNoteRecorderScreen> {
       if (mounted) {
         setState(() {
           _recording = false;
-          if (path != null) {
-            _recordedFilePath = path;
-          }
+          _recordedFilePath = path;
         });
       }
     } catch (e) {
-      debugPrint('Error stopping audio recorder: $e');
+      _recordedFilePath = null;
       if (mounted) {
         setState(() {
           _recording = false;
@@ -638,15 +640,19 @@ class _VoiceNoteRecorderScreenState extends State<VoiceNoteRecorderScreen> {
               IconButton.filled(
                 iconSize: 48,
                 style: IconButton.styleFrom(
-                  backgroundColor: _recording ? const Color(0xFFE63946) : const Color(0xFF2E6F60),
+                  backgroundColor: _recording
+                      ? const Color(0xFFE63946)
+                      : const Color(0xFF2E6F60),
                 ),
-                onPressed: () {
-                  if (_recording) {
-                    _stopRecording();
-                  } else {
-                    _startRecording();
-                  }
-                },
+                onPressed: _loading
+                    ? null
+                    : () {
+                        if (_recording) {
+                          _stopRecording();
+                        } else {
+                          _startRecording();
+                        }
+                      },
                 icon: Icon(_recording ? Icons.stop_rounded : Icons.mic_rounded),
               ),
               const SizedBox(height: 8),
@@ -682,29 +688,37 @@ class _VoiceNoteRecorderScreenState extends State<VoiceNoteRecorderScreen> {
   }
 
   Future<void> _submit() async {
-    _stopRecording();
+    if (_loading) return;
     setState(() => _loading = true);
     try {
-      String? finalMediaUrl;
-      if (_recordedFilePath != null) {
-        try {
-          finalMediaUrl = await _api.uploadFile(_recordedFilePath!);
-        } catch (e) {
-          debugPrint('Failed to upload actual voice note, falling back: $e');
-        }
+      if (_recording) await _stopRecording();
+      if (!mounted) return;
+      final file = _recordedFilePath;
+      if (file == null || file.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Record a voice note first.')),
+        );
+        return;
       }
-
+      final url = await _api.uploadFile(file);
+      if (url.trim().isEmpty) throw const FormatException();
       await _api.sendCaseMessage(
         caseId: widget.caseId,
-        content: _notes.text.trim().isEmpty
-            ? 'Voice note submitted'
-            : _notes.text.trim(),
+        content: _notes.text.trim().isEmpty ? 'Voice note' : _notes.text.trim(),
         messageType: 'voice_note',
-        mediaUrl: finalMediaUrl ??
-            'local-placeholder://voice-note/${DateTime.now().millisecondsSinceEpoch}',
+        mediaUrl: url,
       );
-      if (!mounted) return;
-      context.pushReplacement('/counselor-request-status/${widget.caseId}');
+      if (mounted)
+        context.pushReplacement('/counselor-request-status/${widget.caseId}');
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Delivery could not be confirmed. Check your messages before retrying.',
+            ),
+          ),
+        );
     } finally {
       if (mounted) setState(() => _loading = false);
     }

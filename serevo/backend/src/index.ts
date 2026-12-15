@@ -102,7 +102,12 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Request logging
 app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
+  const start = Date.now();
+  res.once('finish', () => {
+    // No concrete paths, contact details, message contents or query strings.
+    console.log(JSON.stringify({method:req.method, route:req.route?.path || 'unmatched',
+      status:res.statusCode, elapsedMs:Date.now()-start}));
+  });
   next();
 });
 

@@ -3,15 +3,17 @@ import { db } from '../db';
 import { resources, cmsContent } from '../db/schema';
 import { allZimbabweRagCards } from '../data/zimbabweRagKnowledge';
 import { IndexableDocument, rankDocumentsBM25 } from '../ai/bm25Retriever';
+import { reciprocalRankFusion, searchVectorKnowledge } from './embeddingService';
 
 /**
- * RAG Service for Serevo
- * Handles grounding of AI responses by retrieving relevant, approved mental health
- * and SRHR content before the LLM generates a reply.
+ * Hybrid RAG Service for Serevo
+ * Handles grounding of AI responses by retrieving relevant, approved WHO/CBT,
+ * mental health, and SRHR content before the LLM generates a reply.
  *
  * Uses field-weighted BM25 (title, tags, category, content) with English/Shona/Ndebele
- * stopwords. When pgvector embeddings are enabled later, this can serve as the lexical
- * half of hybrid search.
+ * stopwords, fused via Reciprocal Rank Fusion (RRF) with PostgreSQL pgvector + BGE-M3
+ * semantic embeddings when RAG_VECTOR_ENABLED=true. Gracefully degrades to pure BM25
+ * whenever Postgres or Ollama embeddings are unavailable.
  */
 
 export type GroundingResult = {
@@ -68,7 +70,14 @@ export class RagService {
       })),
     ];
 
-    const ranked = rankDocumentsBM25(query, candidates, { limit });
+    const bm25Ranked = rankDocumentsBM25(query, candidates, { limit: Math.max(limit, 5) });
+    const vectorRanked = process.env.RAG_VECTOR_ENABLED === 'true'
+      ? await searchVectorKnowledge(query, { limit: Math.max(limit, 5) })
+      : [];
+
+    const ranked = vectorRanked.length > 0
+      ? reciprocalRankFusion(bm25Ranked, vectorRanked, { limit })
+      : bm25Ranked.slice(0, limit);
     if (ranked.length === 0) return { context: '', sources: [] };
 
     const context = ranked

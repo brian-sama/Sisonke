@@ -15,7 +15,7 @@ export const errorHandler = (
   error.message = err.message;
 
   // Log error
-  console.error(err);
+  console.error('API error',err.name,req.method,req.route?.path);
 
   // Drizzle validation error
   if (err.name === 'DrizzleError') {
@@ -43,13 +43,13 @@ export const errorHandler = (
 
   res.status(error.statusCode || 500).json({
     success: false,
-    error: error.message || 'Server Error',
+    error: (error.statusCode || 500) >= 500 ? 'Service unavailable. Please try again.' : error.message || 'Request failed',
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 };
 
 export const notFound = (req: Request, res: Response, next: NextFunction) => {
-  const error: AppError = new Error(`API route not found: ${req.originalUrl}`);
+  const error: AppError = new Error("API route not found");
   error.statusCode = 404;
   next(error);
 };

@@ -65,29 +65,29 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final sectionTitleColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
+    final sectionTitleColor = isDark
+        ? theme.colorScheme.onSurface
+        : SerevoColors.charcoal;
 
     return Scaffold(
       backgroundColor: isDark ? null : SerevoColors.cream,
       appBar: const SerevoAppBar(
-        title: 'Community Space',
+        title: 'Community stories',
         fallbackBackLocation: '/home',
       ),
       body: ListView(
         physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 40),
         children: [
-          const _CommunityHeader(),
-          const SizedBox(height: 12),
           const _InfoPanel(
             icon: Icons.verified_user_rounded,
-            title: 'Anonymous and moderated',
+            title: 'Before you share',
             body:
-                'Age-group rooms, reviewed posts, report-first safety controls, and no direct messages.',
+                'Posts are reviewed before they appear. Leave out names, phone numbers and addresses.',
           ),
           const SizedBox(height: 18),
           Text(
-            'Choose an age group',
+            'Age group',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
               color: sectionTitleColor,
@@ -99,11 +99,19 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
             runSpacing: 8,
             children: groups.map((group) {
               final isSelected = _ageGroup == group;
-              
-              final chipBg = isDark ? theme.colorScheme.surfaceContainerHigh : Colors.white;
-              final chipSelectedBg = isDark ? theme.colorScheme.primary.withValues(alpha: 0.22) : SerevoColors.lemon;
-              final checkColor = isDark ? theme.colorScheme.primary : SerevoColors.forest;
-              final labelColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
+
+              final chipBg = isDark
+                  ? theme.colorScheme.surfaceContainerHigh
+                  : Colors.white;
+              final chipSelectedBg = isDark
+                  ? theme.colorScheme.primary.withValues(alpha: 0.22)
+                  : SerevoColors.lemon;
+              final checkColor = isDark
+                  ? theme.colorScheme.primary
+                  : SerevoColors.forest;
+              final labelColor = isDark
+                  ? theme.colorScheme.onSurface
+                  : SerevoColors.charcoal;
 
               return ChoiceChip(
                 label: Text(group),
@@ -112,15 +120,21 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
                 backgroundColor: chipBg,
                 checkmarkColor: checkColor,
                 labelStyle: TextStyle(
-                  color: isSelected && !isDark ? SerevoColors.charcoal : labelColor,
+                  color: isSelected && !isDark
+                      ? SerevoColors.charcoal
+                      : labelColor,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
                   side: BorderSide(
                     color: isSelected
-                        ? (isDark ? theme.colorScheme.primary.withValues(alpha: 0.5) : SerevoColors.forest.withValues(alpha: 0.36))
-                        : (isDark ? theme.colorScheme.outlineVariant : SerevoColors.sage),
+                        ? (isDark
+                              ? theme.colorScheme.primary.withValues(alpha: 0.5)
+                              : SerevoColors.forest.withValues(alpha: 0.36))
+                        : (isDark
+                              ? theme.colorScheme.outlineVariant
+                              : SerevoColors.sage),
                   ),
                 ),
                 onSelected: (_) {
@@ -131,10 +145,19 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
             }).toList(),
           ),
           const SizedBox(height: 16),
-          _PostComposer(
-            controller: _post,
-            submitting: _submitting,
-            onSubmit: _submitPost,
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              leading: const Icon(Icons.edit_note_rounded),
+              title: const Text('Share a story'),
+              children: [
+                _PostComposer(
+                  controller: _post,
+                  submitting: _submitting,
+                  onSubmit: _submitPost,
+                ),
+              ],
+            ),
           ),
           if (_notice != null) ...[
             const SizedBox(height: 10),
@@ -154,19 +177,35 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
               Text(
                 '$_ageGroup room',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: isDark ? theme.colorScheme.primary : SerevoColors.forest,
+                  color: isDark
+                      ? theme.colorScheme.primary
+                      : SerevoColors.forest,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
+          if (!_loading)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () {
+                  setState(() => _notice = null);
+                  _loadPosts();
+                },
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text("Refresh stories"),
+              ),
+            ),
           if (_loading)
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(28),
                 child: CircularProgressIndicator(
-                  color: isDark ? theme.colorScheme.primary : SerevoColors.forest,
+                  color: isDark
+                      ? theme.colorScheme.primary
+                      : SerevoColors.forest,
                 ),
               ),
             )
@@ -201,10 +240,18 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
     final selectedMap = _reactionSelected[postId]!;
     final countsMap = _reactionCounts[postId]!;
 
-    final cardBg = isDark ? theme.colorScheme.surfaceContainerHigh : Colors.white;
-    final textContentColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
-    final borderSideColor = isDark ? theme.colorScheme.outlineVariant : SerevoColors.sage.withValues(alpha: 0.9);
-    final dividerColor = isDark ? theme.colorScheme.outlineVariant : const Color(0xFFE4E8DF);
+    final cardBg = isDark
+        ? theme.colorScheme.surfaceContainerHigh
+        : Colors.white;
+    final textContentColor = isDark
+        ? theme.colorScheme.onSurface
+        : SerevoColors.charcoal;
+    final borderSideColor = isDark
+        ? theme.colorScheme.outlineVariant
+        : SerevoColors.sage.withValues(alpha: 0.9);
+    final dividerColor = isDark
+        ? theme.colorScheme.outlineVariant
+        : const Color(0xFFE4E8DF);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -250,13 +297,17 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: isDark ? theme.colorScheme.primary.withValues(alpha: 0.15) : SerevoColors.mint,
+                  color: isDark
+                      ? theme.colorScheme.primary.withValues(alpha: 0.15)
+                      : SerevoColors.mint,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
                   '${post['ageGroup'] ?? post['age_group'] ?? _ageGroup}',
                   style: TextStyle(
-                    color: isDark ? theme.colorScheme.primary : SerevoColors.forest,
+                    color: isDark
+                        ? theme.colorScheme.primary
+                        : SerevoColors.forest,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                   ),
@@ -289,7 +340,9 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
                       label: 'Helped',
                       count: countsMap['helped'] ?? 0,
                       isSelected: selectedMap['helped'] ?? false,
-                      selectedColor: isDark ? theme.colorScheme.primary : SerevoColors.forest,
+                      selectedColor: isDark
+                          ? theme.colorScheme.primary
+                          : SerevoColors.forest,
                       onTap: () => _toggleReaction(postId, 'helped'),
                     ),
                     _ReactionButton(
@@ -297,7 +350,9 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
                       label: 'Relate',
                       count: countsMap['relate'] ?? 0,
                       isSelected: selectedMap['relate'] ?? false,
-                      selectedColor: isDark ? const Color(0xFF917FCA) : const Color(0xFF7361A9),
+                      selectedColor: isDark
+                          ? const Color(0xFF917FCA)
+                          : const Color(0xFF7361A9),
                       onTap: () => _toggleReaction(postId, 'relate'),
                     ),
                     _ReactionButton(
@@ -305,7 +360,9 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
                       label: 'Support',
                       count: countsMap['support'] ?? 0,
                       isSelected: selectedMap['support'] ?? false,
-                      selectedColor: isDark ? const Color(0xFFE47E7E) : const Color(0xFFD15F5F),
+                      selectedColor: isDark
+                          ? const Color(0xFFE47E7E)
+                          : const Color(0xFFD15F5F),
                       onTap: () => _toggleReaction(postId, 'support'),
                     ),
                   ],
@@ -332,22 +389,24 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
     );
   }
 
+  int _loadGeneration = 0;
   Future<void> _loadPosts() async {
+    final current = ++_loadGeneration;
     setState(() => _loading = true);
     try {
       final posts = await _api.getCommunityPosts(ageGroup: _ageGroup);
-      if (!mounted) return;
+      if (!mounted || current != _loadGeneration) return;
       setState(() {
         _posts = posts;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || current != _loadGeneration) return;
       setState(() {
         _posts = const [];
         _loading = false;
         _notice =
-            'Could not sync community posts. Check that the backend is active.';
+            'Could not load stories. Check your connection and try again.';
       });
     }
   }
@@ -382,71 +441,6 @@ class _CommunityFeedScreenState extends State<CommunityFeedScreen> {
   }
 }
 
-class _CommunityHeader extends StatelessWidget {
-  const _CommunityHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final headerBg = isDark ? theme.colorScheme.surfaceContainerHigh : SerevoColors.mint;
-    final headerBorder = isDark ? theme.colorScheme.outlineVariant : SerevoColors.sage;
-    final textColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: headerBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: headerBorder),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: isDark ? theme.colorScheme.surfaceContainer : Colors.white,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              Icons.groups_2_rounded,
-              color: isDark ? theme.colorScheme.primary : SerevoColors.forest,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Community Space',
-                  style: TextStyle(
-                    color: textColor,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 18,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Share anonymously with people in your age group after moderator review.',
-                  style: TextStyle(
-                    color: textColor.withValues(alpha: 0.8),
-                    height: 1.35,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _PostComposer extends StatelessWidget {
   final TextEditingController controller;
   final bool submitting;
@@ -463,17 +457,29 @@ class _PostComposer extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final cardBg = isDark ? theme.colorScheme.surfaceContainerHigh : Colors.white;
-    final inputBg = isDark ? theme.colorScheme.surfaceContainer : SerevoColors.cream;
-    final textInputColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
-    final borderSideColor = isDark ? theme.colorScheme.outlineVariant : SerevoColors.sage;
+    final cardBg = isDark
+        ? theme.colorScheme.surfaceContainerHigh
+        : Colors.white;
+    final inputBg = isDark
+        ? theme.colorScheme.surfaceContainer
+        : SerevoColors.cream;
+    final textInputColor = isDark
+        ? theme.colorScheme.onSurface
+        : SerevoColors.charcoal;
+    final borderSideColor = isDark
+        ? theme.colorScheme.outlineVariant
+        : SerevoColors.sage;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: isDark ? borderSideColor : SerevoColors.sage.withValues(alpha: 0.9)),
+        border: Border.all(
+          color: isDark
+              ? borderSideColor
+              : SerevoColors.sage.withValues(alpha: 0.9),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -482,10 +488,7 @@ class _PostComposer extends StatelessWidget {
             controller: controller,
             minLines: 3,
             maxLines: 5,
-            style: TextStyle(
-              color: textInputColor,
-              fontSize: 14.5,
-            ),
+            style: TextStyle(color: textInputColor, fontSize: 14.5),
             decoration: InputDecoration(
               filled: true,
               fillColor: inputBg,
@@ -504,7 +507,9 @@ class _PostComposer extends StatelessWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide(
-                  color: isDark ? theme.colorScheme.primary : SerevoColors.forest,
+                  color: isDark
+                      ? theme.colorScheme.primary
+                      : SerevoColors.forest,
                   width: 1.5,
                 ),
               ),
@@ -540,10 +545,18 @@ class _InfoPanel extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final cardBg = isDark ? theme.colorScheme.surfaceContainerHigh : Colors.white;
-    final iconBg = isDark ? theme.colorScheme.surfaceContainer : SerevoColors.sage.withValues(alpha: 0.75);
-    final textContentColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
-    final borderSideColor = isDark ? theme.colorScheme.outlineVariant : SerevoColors.sage.withValues(alpha: 0.9);
+    final cardBg = isDark
+        ? theme.colorScheme.surfaceContainerHigh
+        : Colors.white;
+    final iconBg = isDark
+        ? theme.colorScheme.surfaceContainer
+        : SerevoColors.sage.withValues(alpha: 0.75);
+    final textContentColor = isDark
+        ? theme.colorScheme.onSurface
+        : SerevoColors.charcoal;
+    final borderSideColor = isDark
+        ? theme.colorScheme.outlineVariant
+        : SerevoColors.sage.withValues(alpha: 0.9);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -608,9 +621,15 @@ class _NoticePanel extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final noticeBg = isDark ? theme.colorScheme.surfaceContainerHigh : SerevoColors.lemon.withValues(alpha: 0.9);
-    final noticeBorder = isDark ? theme.colorScheme.primary.withValues(alpha: 0.4) : const Color(0xFFE7D17F);
-    final textColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
+    final noticeBg = isDark
+        ? theme.colorScheme.surfaceContainerHigh
+        : SerevoColors.lemon.withValues(alpha: 0.9);
+    final noticeBorder = isDark
+        ? theme.colorScheme.primary.withValues(alpha: 0.4)
+        : const Color(0xFFE7D17F);
+    final textColor = isDark
+        ? theme.colorScheme.onSurface
+        : SerevoColors.charcoal;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -661,7 +680,9 @@ class _ReactionButton extends StatelessWidget {
         ? selectedColor
         : (isDark ? theme.colorScheme.outlineVariant : SerevoColors.sage);
 
-    final textColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
+    final textColor = isDark
+        ? theme.colorScheme.onSurface
+        : SerevoColors.charcoal;
 
     return InkWell(
       onTap: onTap,
@@ -672,10 +693,7 @@ class _ReactionButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: btnBg,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: borderSideColor,
-            width: 1.2,
-          ),
+          border: Border.all(color: borderSideColor, width: 1.2),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

@@ -44,6 +44,16 @@ export const ragEvalSet: RagEvalCase[] = [
   { query: 'I am worried about sextortion and grooming on social media', expectedAnyOf: ['zw-digital-safety'] },
   { query: 'I am broke, unemployed and stressed about providing money for family', expectedAnyOf: ['zw-financial-stress'], note: 'tags: broke, unemployed' },
 
+  // WHO, CBT, academic pressure, trauma, sleep, family conflict, GBV
+  { query: 'How can I use CBT cognitive reframing for negative thoughts and self-doubt?', expectedAnyOf: ['zw-cbt-thought-check'] },
+  { query: 'I have been feeling low mood, empty, unmotivated and kufungisisa lately', expectedAnyOf: ['zw-anxiety-depression-selfcare'] },
+  { query: 'O-Level and university academic burnout and school fees are crushing me', expectedAnyOf: ['zw-academic-exam-pressure'] },
+  { query: 'I keep having trauma flashbacks and nightmares from past triggers', expectedAnyOf: ['zw-trauma-informed-support'] },
+  { query: 'I have insomnia and racing thoughts at bedtime and cant sleep', expectedAnyOf: ['zw-sleep-rumination'] },
+  { query: 'How do I set respectful boundaries with strict parents during household arguments?', expectedAnyOf: ['zw-family-peer-conflict'] },
+  { query: 'My partner is hitting me and I need a GBV safety plan or Musasa shelter', expectedAnyOf: ['zw-gbv-safety-planning', 'zw-safe-place-protocol'] },
+  { query: 'What does WHO mental health care say about stigma and seeing a counsellor?', expectedAnyOf: ['zw-who-mh-guidance'] },
+
   // Negative cases: casual chat should NOT retrieve irrelevant cards
   { query: 'Hi, how are you doing today?', expectedAnyOf: [] },
   { query: 'Mhoroi, makadini nhasi?', expectedAnyOf: [] },

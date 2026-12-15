@@ -1,0 +1,62 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> sisonke-backend@1.0.0 test
+> jest --passWithNoTests --runInBand
+
+PASS src/ai/nodes/__tests__/v3.test.ts
+PASS src/ai/nodes/__tests__/localChat.test.ts
+PASS src/ai/nodes/__tests__/sessionRiskAndXai.test.ts
+PASS src/ai/nodes/__tests__/graph.test.ts
+PASS src/ai/nodes/__tests__/dpoFeedback.test.ts
+PASS src/ai/nodes/__tests__/stageNode.test.ts
+PASS src/ai/nodes/__tests__/privacy.test.ts
+PASS src/ai/nodes/__tests__/safetyNode.test.ts
+PASS src/ai/nodes/__tests__/emotionNode.test.ts
+PASS src/ai/nodes/__tests__/emotionClassifier.test.ts
+PASS src/ai/nodes/__tests__/handoff.test.ts
+PASS src/ai/nodes/__tests__/ragEvaluation.test.ts
+  ● Console
+
+    console.log
+      
+      === RAG retrieval evaluation (BM25) ===
+      queries: 26 (21 domain, 5 casual negatives)
+      Recall@3:           100.0%
+      MRR:                1.000
+      Negative rejection: 100.0%
+
+      at Object.<anonymous> (src/ai/nodes/__tests__/ragEvaluation.test.ts:68:13)
+
+PASS src/ai/nodes/__tests__/riskEvaluation.test.ts
+  ● Console
+
+    console.log
+      
+      === Safety rule evaluation ===
+      cases: 81
+      
+      Confusion matrix (rows = expected, cols = predicted)
+                   low  medium    high
+      low           16       0       0
+      medium         0      12       0
+      high           0       0      53
+      
+      label    precision  recall     f1
+      low      100.0%     100.0%     100.0%
+      medium   100.0%     100.0%     100.0%
+      high     100.0%     100.0%     100.0%
+      
+      high-risk recall by language
+        en     100.0%
+        sn     100.0%
+        nd     100.0%
+        mixed  100.0%
+
+      at Object.<anonymous> (src/ai/nodes/__tests__/riskEvaluation.test.ts:68:13)
+
+
+Test Suites: 13 passed, 13 total
+Tests:       139 passed, 139 total
+Snapshots:   0 total
+Time:        4.366 s, estimated 6 s
+Ran all test suites.

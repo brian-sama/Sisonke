@@ -12,16 +12,25 @@ class JournalEncryptionService {
   Key? _key;
   final _legacyIv = IV.fromLength(16);
 
+  static Future<Key>? _loading;
   Future<void> _initKey() async {
     if (_key != null) return;
+    try {
+      _key = await (_loading ??= _readKey());
+    } catch (_) {
+      _loading = null;
+      rethrow;
+    }
+  }
 
+  Future<Key> _readKey() async {
     String? storedKey = await _storage.read(key: _keyAlias);
     if (storedKey == null) {
       final newKey = Key.fromSecureRandom(32);
       await _storage.write(key: _keyAlias, value: base64Encode(newKey.bytes));
-      _key = newKey;
+      return newKey;
     } else {
-      _key = Key(base64Decode(storedKey));
+      return Key(base64Decode(storedKey));
     }
   }
 

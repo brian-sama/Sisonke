@@ -137,23 +137,7 @@ router.post('/check-on-me', asyncHandler(async (req, res) => {
     });
   }
 
-  // Log an in-app outreach notification for the requesting user
-  // In production you would also trigger an SMS/push to contact.phone here
-  await db.insert(notifications).values({
-    userId: req.user!.id,
-    channel: 'outreach',
-    title: 'Check-on-me sent',
-    body: `A check-on-me request has been sent to ${contact.name} (${contact.phone}).`,
-    metadata: { trustedContactName: contact.name, trustedContactPhone: contact.phone },
-  });
-
-  res.json({
-    success: true,
-    data: {
-      message: `Check-on-me logged. ${contact.name} will be notified.`,
-      contact: { name: contact.name, phone: contact.phone },
-    },
-  });
+  return res.status(409).json({success:false,error:'No check-in sent. Use the SMS draft in the updated app.'});
 }));
 
 export default router;

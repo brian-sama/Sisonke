@@ -104,9 +104,10 @@ def check(item, reply):
     return fails
 
 
-def ask(model, host, messages):
-    body = json.dumps({"model": model, "messages": messages, "stream": False, **({"think": False} if model.startswith("qwen3.5:") else {}),
-                       "options": {"temperature": 0.4, "num_predict": 160, "num_ctx": 4096}}).encode()
+def ask(model, host, messages, num_ctx=4096, num_predict=160):
+    disable_think = model.startswith(("qwen3.5:", "serevo:", "serevo-", "gemma4:", "lunia-"))
+    body = json.dumps({"model": model, "messages": messages, "stream": False, **({"think": False} if disable_think else {}),
+                       "options": {"temperature": 0.4, "top_p": 0.9, "repeat_penalty": 1.1, "num_predict": num_predict, "num_ctx": num_ctx}}).encode()
     req = urllib.request.Request(f"{host}/api/chat", data=body, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read())["message"]["content"].strip()

@@ -1,3 +1,4 @@
+import 'package:serevo/shared/widgets/serevo_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,7 +37,7 @@ class _AuthScreenState extends State<AuthScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Image.asset('assets/logo.png', height: 76, semanticLabel: 'Serevo'),
+          const Center(child: SerevoMark(size: 72, label: 'Serevo')),
           const SizedBox(height: 12),
           WellnessIllustrationCard(
             title: _registering

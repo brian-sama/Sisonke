@@ -72,9 +72,14 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Learn & Grow'),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Colors.white,
+        title: const Text('Resources'),
+        actions: [
+          IconButton(
+            tooltip: 'Saved items',
+            onPressed: () => context.push('/bookmarks'),
+            icon: const Icon(Icons.bookmark_outline_rounded),
+          ),
+        ],
         elevation: 0,
       ),
       body: QuickExitWrapper(

@@ -15,6 +15,7 @@ class BottomNavigationShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final isKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
 
@@ -41,18 +42,18 @@ class BottomNavigationShell extends StatelessWidget {
               : Container(
                   key: const ValueKey('bottom-nav'),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E1916) : Colors.white,
+                    color: scheme.surface,
                     border: Border(
                       top: BorderSide(
-                        color: isDark
-                            ? const Color(0xFF332A24)
-                            : const Color(0xFFF2E7DC),
+                        color: scheme.outlineVariant,
                         width: 1.1,
                       ),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
+                        color: Colors.black.withValues(
+                          alpha: isDark ? 0.3 : 0.05,
+                        ),
                         blurRadius: 16,
                         offset: const Offset(0, -4),
                       ),
@@ -63,35 +64,51 @@ class BottomNavigationShell extends StatelessWidget {
                     child: NavigationBar(
                       backgroundColor: Colors.transparent,
                       elevation: 0,
-                      height: 68,
+                      height: 70,
                       selectedIndex: navigationShell.currentIndex,
-                      indicatorColor: const Color(0xFFFF7A3D).withValues(alpha: 0.16),
-                      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                      indicatorColor: scheme.primary.withValues(
+                        alpha: isDark ? 0.22 : 0.14,
+                      ),
+                      labelBehavior:
+                          NavigationDestinationLabelBehavior.alwaysShow,
                       onDestinationSelected: (int index) {
                         navigationShell.goBranch(
                           index,
-                          initialLocation: index == navigationShell.currentIndex,
+                          initialLocation:
+                              index == navigationShell.currentIndex,
                         );
                       },
-                      destinations: const [
+                      destinations: [
                         NavigationDestination(
-                          icon: Icon(Icons.home_outlined),
-                          selectedIcon: Icon(Icons.home_rounded, color: Color(0xFFFF7A3D)),
+                          icon: const Icon(Icons.home_outlined),
+                          selectedIcon: Icon(
+                            Icons.home_rounded,
+                            color: scheme.primary,
+                          ),
                           label: 'Home',
                         ),
                         NavigationDestination(
-                          icon: Icon(Icons.chat_bubble_outline_rounded),
-                          selectedIcon: Icon(Icons.chat_bubble_rounded, color: Color(0xFFFF7A3D)),
+                          icon: const Icon(Icons.chat_bubble_outline_rounded),
+                          selectedIcon: Icon(
+                            Icons.chat_bubble_rounded,
+                            color: scheme.primary,
+                          ),
                           label: 'Talk',
                         ),
                         NavigationDestination(
-                          icon: Icon(Icons.spa_outlined),
-                          selectedIcon: Icon(Icons.spa_rounded, color: Color(0xFFFF7A3D)),
+                          icon: const Icon(Icons.spa_outlined),
+                          selectedIcon: Icon(
+                            Icons.spa_rounded,
+                            color: scheme.primary,
+                          ),
                           label: 'Check-in',
                         ),
                         NavigationDestination(
-                          icon: Icon(Icons.diversity_3_outlined),
-                          selectedIcon: Icon(Icons.diversity_3_rounded, color: Color(0xFFFF7A3D)),
+                          icon: const Icon(Icons.diversity_3_outlined),
+                          selectedIcon: Icon(
+                            Icons.diversity_3_rounded,
+                            color: scheme.primary,
+                          ),
                           label: 'Support',
                         ),
                       ],

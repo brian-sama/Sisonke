@@ -4,23 +4,23 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { AdminLayout } from './layouts/AdminLayout';
 
 // Pages
-import { LoginPage } from './pages/LoginPage';
-import { ChangePasswordPage } from './pages/ChangePasswordPage';
-import { Dashboard } from './pages/Dashboard';
-import { EmergencyContacts } from './pages/EmergencyContacts';
-import { ResourcesCMS } from './pages/ResourcesCMS';
-import { FAQBank } from './pages/FAQBank';
-import { SafetyRules } from './pages/SafetyRules';
-import { CounselorCases } from './pages/CounselorCases';
-import { ModerationQueue } from './pages/ModerationQueue';
-import { Analytics } from './pages/Analytics';
-import { CounselorWorkload } from './pages/CounselorWorkload';
-import { CrisisLog } from './pages/CrisisLog';
-import { CohortInsights } from './pages/CohortInsights';
-import { OutreachCampaigns } from './pages/OutreachCampaigns';
-import { NGOReport } from './pages/NGOReport';
-import { PeopleManagement } from './pages/PeopleManagement';
-import { Settings } from './pages/Settings';
+const LoginPage = React.lazy(() => import('./pages/LoginPage').then(module => ({default:module.LoginPage})));
+const ChangePasswordPage = React.lazy(() => import('./pages/ChangePasswordPage').then(module => ({default:module.ChangePasswordPage})));
+const Dashboard = React.lazy(() => import('./pages/Dashboard').then(module => ({default:module.Dashboard})));
+const EmergencyContacts = React.lazy(() => import('./pages/EmergencyContacts').then(module => ({default:module.EmergencyContacts})));
+const ResourcesCMS = React.lazy(() => import('./pages/ResourcesCMS').then(module => ({default:module.ResourcesCMS})));
+const FAQBank = React.lazy(() => import('./pages/FAQBank').then(module => ({default:module.FAQBank})));
+const SafetyRules = React.lazy(() => import('./pages/SafetyRules').then(module => ({default:module.SafetyRules})));
+const CounselorCases = React.lazy(() => import('./pages/CounselorCases').then(module => ({default:module.CounselorCases})));
+const ModerationQueue = React.lazy(() => import('./pages/ModerationQueue').then(module => ({default:module.ModerationQueue})));
+const Analytics = React.lazy(() => import('./pages/Analytics').then(module => ({default:module.Analytics})));
+const CounselorWorkload = React.lazy(() => import('./pages/CounselorWorkload').then(module => ({default:module.CounselorWorkload})));
+const CrisisLog = React.lazy(() => import('./pages/CrisisLog').then(module => ({default:module.CrisisLog})));
+const CohortInsights = React.lazy(() => import('./pages/CohortInsights').then(module => ({default:module.CohortInsights})));
+const OutreachCampaigns = React.lazy(() => import('./pages/OutreachCampaigns').then(module => ({default:module.OutreachCampaigns})));
+const NGOReport = React.lazy(() => import('./pages/NGOReport').then(module => ({default:module.NGOReport})));
+const PeopleManagement = React.lazy(() => import('./pages/PeopleManagement').then(module => ({default:module.PeopleManagement})));
+const Settings = React.lazy(() => import('./pages/Settings').then(module => ({default:module.Settings})));
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -197,7 +197,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <AppRoutes />
+      <React.Suspense fallback={<div role="status" className="p-8">Loading workspace…</div>}><AppRoutes /></React.Suspense>
     </AuthProvider>
   );
 }

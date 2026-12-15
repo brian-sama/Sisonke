@@ -23,6 +23,7 @@ class ChatService {
     _socket = io.io(
       baseUrl,
       io.OptionBuilder()
+          .enableForceNew()
           .setTransports(['websocket'])
           .setAuth({'token': token})
           .enableAutoConnect()

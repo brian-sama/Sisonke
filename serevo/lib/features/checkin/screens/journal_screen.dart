@@ -74,8 +74,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     }
 
     final lastDate = DateTime.parse(lastDateStr);
-    final lastNorm =
-        DateTime(lastDate.year, lastDate.month, lastDate.day);
+    final lastNorm = DateTime(lastDate.year, lastDate.month, lastDate.day);
     final diff = todayNorm.difference(lastNorm).inDays;
 
     if (diff == 0) {
@@ -117,8 +116,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             builder: (context, snap) {
               final streak = snap.data ?? 0;
               if (streak < 1) return const SizedBox.shrink();
-              final emoji =
-                  streak >= 30 ? '🌳' : (streak >= 7 ? '🌻' : '🌱');
+              final emoji = streak >= 30 ? '🌳' : (streak >= 7 ? '🌻' : '🌱');
               return Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Container(
@@ -152,159 +150,210 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           // ── Main body ─────────────────────────────────────────────────
           Expanded(
             child: entries.isEmpty
-          ? ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const WellnessIllustrationCard(
-                  title: 'Your private journal',
-                  body:
-                      'Write freely, keep gratitude, empty worries, or reflect with a prompt.',
-                  icon: Icons.edit_note_rounded,
-                  color: SerevoColors.lemon,
-                ),
-                const SizedBox(height: 18),
-                const SoftSectionHeader(
-                  title: 'What would you like to write?',
-                  subtitle:
-                      'These modes stay under Journal so it still feels familiar.',
-                ),
-                const SizedBox(height: 12),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 1.05,
-                  children: [
-                    _JournalModeCard(
-                      title: 'Write Freely',
-                      icon: Icons.border_color_rounded,
-                      color: SerevoColors.sky,
-                      onTap: () => _openEntry(context, mode: 'free'),
-                    ),
-                    _JournalModeCard(
-                      title: 'Gratitude',
-                      icon: Icons.favorite_rounded,
-                      color: SerevoColors.blush,
-                      onTap: () => _openEntry(context, mode: 'gratitude'),
-                    ),
-                    _JournalModeCard(
-                      title: 'Worry Dump',
-                      icon: Icons.inbox_rounded,
-                      color: SerevoColors.mint,
-                      onTap: () => _openEntry(context, mode: 'worry'),
-                    ),
-                    _JournalModeCard(
-                      title: 'Reflect',
-                      icon: Icons.lightbulb_rounded,
-                      color: SerevoColors.lavender,
-                      onTap: () => _openEntry(context, mode: 'reflect'),
-                    ),
-                    _JournalModeCard(
-                      title: 'Voice Journal',
-                      icon: Icons.mic_rounded,
-                      color: SerevoColors.clay,
-                      onTap: () => _openEntry(context, mode: 'voice'),
-                    ),
-                    _JournalModeCard(
-                      title: 'Treasure Box',
-                      icon: Icons.emoji_events_rounded,
-                      color: SerevoColors.sage,
-                      onTap: () => _openEntry(context, mode: 'treasure'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                RoundedPrimaryButton(
-                  label: 'Start Writing',
-                  icon: Icons.add_rounded,
-                  onPressed: () => _openEntry(context),
-                ),
-              ],
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(AppConstants.spacingMedium),
-              itemCount: entries.length,
-              itemBuilder: (context, index) {
-                final entry = entries[index];
-                return Card(
-                  margin: const EdgeInsets.only(
-                    bottom: AppConstants.spacingMedium,
-                  ),
-                  child: ListTile(
-                    title: Text(entry.title.isEmpty ? 'Untitled' : entry.title),
-                    subtitle: Text(
-                      DateFormat(
-                        'MMM dd, yyyy - hh:mm a',
-                      ).format(entry.createdAt),
-                    ),
-                    trailing: entry.isLocked
-                        ? const Icon(Icons.lock_outline)
-                        : null,
-                    onTap: () async {
-                      if (entry.isLocked) {
-                        final authenticated = await securityService
-                            .authenticate();
-                        if (!authenticated) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Authentication failed'),
-                              ),
-                            );
-                          }
-                          return;
-                        }
-                      }
-
-                      final decryptedContent = await ref
-                          .read(journalEntriesProvider.notifier)
-                          .getDecryptedContent(entry.content);
-
-                      if (context.mounted) {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: Text(
-                              entry.title.isEmpty ? 'Untitled' : entry.title,
-                            ),
-                            content: SingleChildScrollView(
-                              child: Text(decryptedContent),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text('Close'),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  ref
-                                      .read(journalEntriesProvider.notifier)
-                                      .deleteEntry(entry.isarId!);
-                                  Navigator.pop(context);
-                                },
-                                child: const Text(
-                                  'Delete',
-                                  style: TextStyle(color: Colors.red),
-                                ),
-                              ),
-                            ],
+                ? ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      const SoftSectionHeader(
+                        title: 'What would you like to write?',
+                        subtitle:
+                            'Choose a blank page, a recording or a prompt.',
+                      ),
+                      const SizedBox(height: 12),
+                      GridView.count(
+                        crossAxisCount:
+                            MediaQuery.textScalerOf(context).scale(14) > 18 ||
+                                MediaQuery.sizeOf(context).width < 360
+                            ? 1
+                            : 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        mainAxisExtent:
+                            150 + MediaQuery.textScalerOf(context).scale(32),
+                        children: [
+                          _JournalModeCard(
+                            title: 'Write Freely',
+                            icon: Icons.border_color_rounded,
+                            color: SerevoColors.sky,
+                            onTap: () => _openEntry(context, mode: 'free'),
                           ),
-                        );
-                      }
+                          _JournalModeCard(
+                            title: 'Gratitude',
+                            icon: Icons.favorite_rounded,
+                            color: SerevoColors.blush,
+                            onTap: () => _openEntry(context, mode: 'gratitude'),
+                          ),
+                          _JournalModeCard(
+                            title: 'Write a worry',
+                            icon: Icons.inbox_rounded,
+                            color: SerevoColors.mint,
+                            onTap: () => _openEntry(context, mode: 'worry'),
+                          ),
+                          _JournalModeCard(
+                            title: 'Reflect',
+                            icon: Icons.lightbulb_rounded,
+                            color: SerevoColors.lavender,
+                            onTap: () => _openEntry(context, mode: 'reflect'),
+                          ),
+                          _JournalModeCard(
+                            title: 'Voice Journal',
+                            icon: Icons.mic_rounded,
+                            color: SerevoColors.clay,
+                            onTap: () => _openEntry(context, mode: 'voice'),
+                          ),
+                          _JournalModeCard(
+                            title: 'Treasure Box',
+                            icon: Icons.emoji_events_rounded,
+                            color: SerevoColors.sage,
+                            onTap: () => _openEntry(context, mode: 'treasure'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      RoundedPrimaryButton(
+                        label: 'Start Writing',
+                        icon: Icons.add_rounded,
+                        onPressed: () => _openEntry(context),
+                      ),
+                    ],
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(AppConstants.spacingMedium),
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) {
+                      final entry = entries[index];
+                      return Card(
+                        margin: const EdgeInsets.only(
+                          bottom: AppConstants.spacingMedium,
+                        ),
+                        child: ListTile(
+                          title: Text(
+                            entry.isLocked
+                                ? 'Locked entry'
+                                : entry.title.isEmpty
+                                ? 'Untitled'
+                                : entry.title,
+                          ),
+                          subtitle: Text(
+                            DateFormat(
+                              'MMM dd, yyyy - hh:mm a',
+                            ).format(entry.createdAt),
+                          ),
+                          trailing: entry.isLocked
+                              ? const Icon(Icons.lock_outline)
+                              : null,
+                          onTap: () async {
+                            if (entry.isLocked) {
+                              final authenticated = await securityService
+                                  .authenticate();
+                              if (!authenticated) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Authentication failed'),
+                                    ),
+                                  );
+                                }
+                                return;
+                              }
+                            }
+
+                            final decryptedContent = await ref
+                                .read(journalEntriesProvider.notifier)
+                                .getDecryptedContent(entry.content);
+
+                            if (context.mounted) {
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: Text(
+                                    entry.title.isEmpty
+                                        ? 'Untitled'
+                                        : entry.title,
+                                  ),
+                                  content: SingleChildScrollView(
+                                    child: Text(decryptedContent),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: const Text('Close'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () async {
+                                        final confirmed = await showDialog<bool>(
+                                          context: context,
+                                          builder: (c) => AlertDialog(
+                                            title: const Text(
+                                              'Delete this entry?',
+                                            ),
+                                            content: const Text(
+                                              'This removes it from this device. You cannot undo this.',
+                                            ),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(c, false),
+                                                child: const Text('Keep entry'),
+                                              ),
+                                              FilledButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(c, true),
+                                                child: const Text('Delete'),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                        if (!context.mounted ||
+                                            confirmed != true ||
+                                            !mounted)
+                                          return;
+                                        final messenger = ScaffoldMessenger.of(
+                                          context,
+                                        );
+                                        Navigator.pop(context);
+                                        try {
+                                          await ref
+                                              .read(
+                                                journalEntriesProvider.notifier,
+                                              )
+                                              .deleteEntry(entry.isarId!);
+                                        } catch (_) {
+                                          if (messenger.mounted)
+                                            messenger.showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  'Could not delete entry. Try again.',
+                                                ),
+                                              ),
+                                            );
+                                        }
+                                      },
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      );
                     },
                   ),
-                );
-              },
-            ),
           ), // Expanded
         ],
       ), // Column (body)
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _openEntry(context),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: entries.isEmpty
+          ? null
+          : FloatingActionButton(
+              tooltip: 'New journal entry',
+              onPressed: () => _openEntry(context),
+              child: const Icon(Icons.add),
+            ),
     );
   }
 

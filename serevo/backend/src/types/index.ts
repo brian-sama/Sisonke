@@ -12,7 +12,7 @@ export const RegisterSchema = z.object({
 });
 
 export const GuestSessionSchema = z.object({
-  deviceId: z.string().min(10),
+  deviceId: z.string().min(10).max(255),
 });
 
 const AdminRoleValueSchema = z.enum([
@@ -140,7 +140,7 @@ export const AnalyticsEventSchema = z.object({
   platform: z.string().max(40).optional(),
   appVersion: z.string().max(40).optional(),
   locale: z.string().max(10).optional(),
-  metadata: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
+  metadata: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
 });
 
 export const OnboardingProfileSchema = z.object({
@@ -155,14 +155,27 @@ export const OnboardingProfileSchema = z.object({
   autoLockMinutes: z.number().int().min(1).max(60).default(5),
   hideJournalPreview: z.boolean().default(true),
   chatbotPersona: z.enum(['male', 'female']).default('female'),
-  screeningAnswers: z.record(z.boolean()).default({}),
+  screeningAnswers: z.record(z.string(), z.boolean()).default({}),
 });
 
 export const ChatbotMessageSchema = z.object({
+  mode: z.enum(['auto','listen','think','distract']).default('auto'),
+  memory: z.object({
+    nickname: z.string().trim().max(32).optional(),
+    interests: z.string().trim().max(100).optional(),
+    preference: z.enum(['short','warm','direct','auto']).optional(),
+    goal: z.string().trim().max(100).optional(),
+    event: z.string().trim().max(80).optional(),
+  }).strict().optional(),
+  storageConsent: z.boolean().default(false),
+  ephemeralHistory: z.array(z.object({
+    sender: z.enum(['user', 'bot']),
+    content: z.string().max(600),
+  }).strict()).max(10).optional(),
   sessionId: z.string().uuid().optional(),
   persona: z.enum(['male', 'female']).default('female'),
-  message: z.string().min(1).max(2000),
-  deviceId: z.string().optional(),
+  message: z.string().trim().min(1).max(2000),
+  deviceId: z.string().min(10).max(255).optional(),
 });
 
 export const CounselorRequestSchema = z.object({
@@ -175,7 +188,7 @@ export const CounselorRequestSchema = z.object({
 
 export const CommunityPostSchema = z.object({
   ageGroup: z.enum(['13-15', '16-17', '18-24', '25+']),
-  content: z.string().min(1).max(1200),
+  content: z.string().trim().min(1).max(1200),
 });
 
 export const CmsContentSchema = z.object({

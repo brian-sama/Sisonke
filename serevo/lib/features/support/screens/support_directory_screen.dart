@@ -17,10 +17,19 @@ class SupportDirectoryScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: SerevoAppBar(
         title: 'Support',
         fallbackBackLocation: '/home',
         actions: [
+          IconButton(
+            icon: const Icon(
+              Icons.health_and_safety_rounded,
+              color: SerevoColors.danger,
+            ),
+            tooltip: 'Urgent help',
+            onPressed: () => context.push('/emergency'),
+          ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: 'Settings',
@@ -35,119 +44,124 @@ class SupportDirectoryScreen extends ConsumerWidget {
             onCounselor: () => context.push('/talk-to-counselor'),
             onEmergency: () => context.push('/emergency'),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 22),
 
-          // ── Ubuntu Circles entry point ──────────────────────────────
-          _UbuntuCirclesBanner(onTap: () => context.push('/circles')),
-          const SizedBox(height: 18),
-
-          Text(
-            'Talk to Someone',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w900,
-            ),
+          // ── 1. Counsellor Requests ─────────────────────────────────
+          const SoftSectionHeader(
+            title: 'Counsellor requests',
+            subtitle:
+                'Reach a trained human counsellor in the way that feels safest.',
           ),
-          const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 1.08,
+          const SizedBox(height: 12),
+          AdaptiveToolGrid(
             children: [
               _SupportAction(
                 icon: Icons.support_agent_rounded,
-                title: 'Talk to Someone',
-                subtitle: 'Start tracked case',
-                color: const Color(0xFFE7FAFA),
+                title: 'Talk to a counsellor',
+                subtitle: 'Request a chat',
+                color: SerevoColors.primaryDim,
                 onTap: () => context.push('/talk-to-counselor'),
               ),
               _SupportAction(
                 icon: Icons.chat_bubble_rounded,
-                title: 'Leave message',
-                subtitle: 'Counselor replies later',
-                color: const Color(0xFFFFF6D8),
+                title: 'Leave a message',
+                subtitle: 'Counsellor replies later',
+                color: SerevoColors.secondaryDim,
                 onTap: () =>
                     context.push('/counselor-request?method=leave_message'),
               ),
               _SupportAction(
                 icon: Icons.mic_rounded,
                 title: 'Send voice note',
-                subtitle: 'Voice recording',
-                color: const Color(0xFFF0EDFF),
+                subtitle: 'Share a voice recording',
+                color: SerevoColors.lavender,
                 onTap: () =>
                     context.push('/counselor-request?method=voice_note'),
               ),
               _SupportAction(
                 icon: Icons.call_rounded,
                 title: 'Request callback',
-                subtitle: 'Safe number needed',
-                color: const Color(0xFFFFEEF0),
+                subtitle: 'Safe phone number needed',
+                color: SerevoColors.blush,
                 onTap: () => context.push('/counselor-request?method=callback'),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => context.push('/case-history'),
             icon: const Icon(Icons.folder_shared_rounded),
-            label: const Text('View case status and history'),
+            label: const Text('My requests and replies'),
           ),
-          const SizedBox(height: 24),
-          Text(
-            'Community & Knowledge',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w900,
-            ),
+          const SizedBox(height: 26),
+
+          // ── 2. Community Links ─────────────────────────────────────
+          const SoftSectionHeader(
+            title: 'Community',
+            subtitle: 'Peer spaces, stories, and facilitator-reviewed Q&A.',
           ),
-          const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 1.15,
+          const SizedBox(height: 12),
+          _UbuntuCirclesBanner(onTap: () => context.push('/circles')),
+          const SizedBox(height: 12),
+          AdaptiveToolGrid(
             children: [
               _SupportAction(
-                icon: Icons.menu_book_rounded,
-                title: 'Resource Library',
-                subtitle: 'Articles & self-care',
-                color: const Color(0xFFE8F5E9),
-                onTap: () => context.push('/resources'),
+                icon: Icons.forum_rounded,
+                title: 'Community Stories',
+                subtitle: 'Solidarity & shared journeys',
+                color: SerevoColors.lemon,
+                onTap: () => context.push('/community'),
+              ),
+              _SupportAction(
+                icon: Icons.collections_outlined,
+                title: 'More Than Words',
+                subtitle: 'Creative expression space',
+                color: SerevoColors.primaryDim,
+                onTap: () => context.push('/more-than-words'),
               ),
               _SupportAction(
                 icon: Icons.question_answer_rounded,
                 title: 'Community Q&A',
                 subtitle: 'Ask verified facilitators',
-                color: const Color(0xFFF3E5F5),
+                color: SerevoColors.secondaryDim,
                 onTap: () => context.push('/qa'),
               ),
+            ],
+          ),
+          const SizedBox(height: 26),
+
+          // ── 3. Resources & Saved Items ─────────────────────────────
+          const SoftSectionHeader(
+            title: 'Resources',
+            subtitle: 'Self-care guides, SRHR information, and offline saves.',
+          ),
+          const SizedBox(height: 12),
+          AdaptiveToolGrid(
+            children: [
               _SupportAction(
-                icon: Icons.forum_rounded,
-                title: 'Community Stories',
-                subtitle: 'Solidarity & experiences',
-                color: const Color(0xFFFFF3E0),
-                onTap: () => context.push('/community'),
+                icon: Icons.menu_book_rounded,
+                title: 'Resource Library',
+                subtitle: 'Articles & self-care guides',
+                color: SerevoColors.mint,
+                onTap: () => context.push('/resources'),
               ),
               _SupportAction(
                 icon: Icons.bookmark_rounded,
                 title: 'Saved Bookmarks',
-                subtitle: 'Saved resources & tips',
-                color: const Color(0xFFE1F5FE),
+                subtitle: 'Offline resources & tips',
+                color: SerevoColors.sky,
                 onTap: () => context.push('/bookmarks'),
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          Text(
-            'Emergency contacts',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w900,
-            ),
+          const SizedBox(height: 26),
+
+          // ── 4. Emergency Contacts ──────────────────────────────────
+          const SoftSectionHeader(
+            title: 'Emergency contacts',
+            subtitle: 'Verified local helplines and emergency services.',
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           contactsAsync.when(
             data: (response) {
               final categories = response.contacts.keys.toList();
@@ -172,15 +186,13 @@ class SupportDirectoryScreen extends ConsumerWidget {
               padding: EdgeInsets.all(24),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (_, _) =>
-                const _SupportEmpty(text: 'Could not load contacts.'),
+            error: (_, _) => TextButton.icon(
+              onPressed: () => ref.invalidate(emergencyContactsProvider),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Could not load contacts. Try again'),
+            ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/emergency'),
-        icon: const Icon(Icons.health_and_safety_rounded),
-        label: const Text('Emergency'),
       ),
     );
   }
@@ -195,68 +207,69 @@ class _SupportHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: isDark
-            ? theme.colorScheme.surfaceContainerHigh
-            : const Color(0xFFF8FBF7),
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
-        ),
+        border: Border.all(color: scheme.outlineVariant, width: 1.1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF00A6A6).withValues(alpha: 0.2)
-                      : const Color(0xFFE7FAFA),
+                  color: scheme.primary.withValues(alpha: isDark ? 0.2 : 0.12),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.volunteer_activism_rounded,
-                  color: Color(0xFF00A6A6),
+                  color: scheme.primary,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Choose the support that fits this moment',
+                  'How can we help?',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w900,
-                    height: 1.15,
-                    color: theme.colorScheme.onSurface,
+                    height: 1.2,
+                    color: scheme.onSurface,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
             children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: onCounselor,
-                  icon: const Icon(Icons.support_agent_rounded),
-                  label: const Text('Counselor'),
-                ),
+              FilledButton.icon(
+                onPressed: onCounselor,
+                icon: const Icon(Icons.support_agent_rounded, size: 18),
+                label: const Text('Counsellor'),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onEmergency,
-                  icon: const Icon(Icons.warning_rounded),
-                  label: const Text('Urgent help'),
+              OutlinedButton.icon(
+                onPressed: onEmergency,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: isDark
+                      ? const Color(0xFFFFB4C0)
+                      : const Color(0xFFBE123C),
+                  side: BorderSide(
+                    color: SerevoColors.danger.withValues(alpha: 0.45),
+                  ),
                 ),
+                icon: const Icon(Icons.health_and_safety_rounded, size: 18),
+                label: const Text('Urgent help'),
               ),
             ],
           ),
@@ -284,59 +297,69 @@ class _SupportAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    final cardBg = isDark ? theme.colorScheme.surfaceContainerHigh : color;
-    final cardBorder = isDark
-        ? Border.all(color: color.withValues(alpha: 0.28), width: 1.2)
-        : null;
-    final iconColor = isDark
-        ? Color.lerp(color, Colors.white, 0.35) ?? color
-        : const Color(0xFF14213D);
-    final titleColor = isDark
-        ? theme.colorScheme.onSurface
-        : const Color(0xFF14213D);
+    final cardBg = isDark ? scheme.surfaceContainerHigh : color;
+    final iconColor = isDark ? scheme.primary : SerevoColors.primaryDark;
+    final titleColor = isDark ? scheme.onSurface : SerevoColors.charcoal;
     final subtitleColor = isDark
-        ? theme.colorScheme.onSurfaceVariant
-        : const Color(0xFF14213D).withValues(alpha: 0.65);
+        ? scheme.onSurfaceVariant
+        : SerevoColors.charcoalSoft;
 
     return Material(
       color: cardBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: cardBorder?.top ?? BorderSide.none,
+        side: BorderSide(
+          color: isDark
+              ? color.withValues(alpha: 0.3)
+              : scheme.outlineVariant.withValues(alpha: 0.7),
+          width: 1.1,
+        ),
       ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: iconColor),
-              const Spacer(),
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: titleColor,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 118),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? scheme.surfaceContainerHighest
+                        : Colors.white.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 20, color: iconColor),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: subtitleColor,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: titleColor,
+                    height: 1.15,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: subtitleColor,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -352,7 +375,13 @@ class _ContactGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -374,7 +403,10 @@ class _ContactGroup extends StatelessWidget {
                 ),
                 subtitle: Text(contact.phoneNumber),
                 trailing: IconButton(
-                  icon: const Icon(Icons.call_rounded, color: Colors.green),
+                  icon: const Icon(
+                    Icons.call_rounded,
+                    color: SerevoColors.success,
+                  ),
                   tooltip: 'Call',
                   onPressed: () => _makePhoneCall(contact.phoneNumber),
                 ),
@@ -386,9 +418,7 @@ class _ContactGroup extends StatelessWidget {
                       child: Text(
                         contact.description,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.7),
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -450,12 +480,17 @@ class _UbuntuCirclesBanner extends StatelessWidget {
         ? const Color(0xFFD6C7FF)
         : SerevoColors.secondary;
     final subtitleTextColor = isDark
-        ? const Color(0xFFD6C7FF).withValues(alpha: 0.75)
-        : SerevoColors.secondary.withValues(alpha: 0.75);
+        ? const Color(0xFFD6C7FF).withValues(alpha: 0.78)
+        : SerevoColors.secondary.withValues(alpha: 0.78);
 
     return Material(
       color: bannerBg,
-      borderRadius: BorderRadius.circular(20),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: primaryTextColor.withValues(alpha: isDark ? 0.3 : 0.16),
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
@@ -479,18 +514,16 @@ class _UbuntuCirclesBanner extends StatelessWidget {
                   children: [
                     Text(
                       'Ubuntu Circles',
-                      style: TextStyle(
+                      style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w900,
-                        fontSize: 15,
                         color: primaryTextColor,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Anonymous healing spaces for shared journeys',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                      'Anonymous peer healing spaces for shared journeys',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
                         color: subtitleTextColor,
                       ),
                     ),

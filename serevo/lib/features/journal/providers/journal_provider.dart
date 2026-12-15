@@ -1,3 +1,4 @@
+import '../../../core/services/owner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:serevo/shared/models/journal.dart';
@@ -36,12 +37,7 @@ class JournalNotifier extends StateNotifier<List<JournalEntry>> {
     loadJournals();
   }
 
-  Future<String> _resolveOwnerId() async {
-    final stored =
-        await _secureStorage.read(key: 'user_id') ??
-        await _secureStorage.read(key: 'auth_user_id');
-    return (stored != null && stored.isNotEmpty) ? stored : _anonymousOwnerId;
-  }
+  Future<String> _resolveOwnerId() => currentOwner(_secureStorage);
 
   Future<void> loadJournals() async {
     final ownerId = await _resolveOwnerId();

@@ -93,9 +93,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: Color(0xFFD68A7F),
-          content: Text(
-            'Please select an organic state representing your mood.',
-          ),
+          content: Text('Choose a mood to continue.'),
         ),
       );
       return;
@@ -116,7 +114,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
         const SnackBar(
           backgroundColor: Color(0xFF921966),
           content: Text(
-            'Your reflection and triggers are saved safely inside Serevo.',
+            'Check-in saved.',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -128,13 +126,19 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final cardBg = isDark ? theme.colorScheme.surfaceContainerHigh : Colors.white.withValues(alpha: 0.7);
-    final cardBorder = isDark ? theme.colorScheme.outlineVariant : Colors.white.withValues(alpha: 0.4);
+    final cardBg = isDark
+        ? theme.colorScheme.surfaceContainerHigh
+        : Colors.white.withValues(alpha: 0.7);
+    final cardBorder = isDark
+        ? theme.colorScheme.outlineVariant
+        : Colors.white.withValues(alpha: 0.4);
     final primaryTextColor = theme.colorScheme.onSurface;
-    final secondaryTextColor = theme.colorScheme.onSurface.withValues(alpha: 0.65);
+    final secondaryTextColor = theme.colorScheme.onSurface.withValues(
+      alpha: 0.65,
+    );
 
     return Scaffold(
-      appBar: const SerevoAppBar(title: 'Daily Reflection'),
+      appBar: const SerevoAppBar(title: 'Mood check-in'),
       body: AnimatedContainer(
         duration: const Duration(milliseconds: 600),
         decoration: BoxDecoration(gradient: _ambientGradient(context)),
@@ -155,7 +159,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'How is your inner season today?',
+                      'How are you feeling?',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -164,90 +168,110 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Select the nature token that closest resembles your emotional environment:',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: secondaryTextColor,
-                      ),
+                      'Choose the closest match.',
+                      style: TextStyle(fontSize: 13, color: secondaryTextColor),
                     ),
                     const SizedBox(height: 18),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 1.0,
-                          ),
-                      itemCount: MoodType.values.length,
-                      itemBuilder: (context, index) {
-                        final mood = MoodType.values[index];
-                        final isSelected = _selectedMood == mood;
-                        return InkWell(
-                          onTap: () => setState(() => _selectedMood = mood),
-                          borderRadius: BorderRadius.circular(24),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? (isDark
-                                      ? theme.colorScheme.primary.withValues(alpha: 0.25)
-                                      : const Color(0xFF2E6F60).withValues(alpha: 0.18))
-                                  : (isDark
-                                      ? theme.colorScheme.surfaceContainerHighest
-                                      : Colors.white.withValues(alpha: 0.6)),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: isSelected
-                                    ? (isDark ? theme.colorScheme.primary : const Color(0xFF2E6F60))
-                                    : (isDark ? theme.colorScheme.outlineVariant : Colors.white.withValues(alpha: 0.5)),
-                                width: isSelected ? 2.5 : 1,
-                              ),
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: (isDark ? theme.colorScheme.primary : const Color(0xFF2E6F60)).withValues(alpha: 0.15),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 4),
+                    LayoutBuilder(
+                      builder: (context, b) {
+                        final scale =
+                            MediaQuery.textScalerOf(context).scale(14) / 14;
+                        final count = b.maxWidth >= 354 * scale
+                            ? 3
+                            : b.maxWidth >= 216 * scale
+                            ? 2
+                            : 1;
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final mood in MoodType.values)
+                              SizedBox(
+                                width: (b.maxWidth - 8 * (count - 1)) / count,
+                                child: Semantics(
+                                  selected: _selectedMood == mood,
+                                  button: true,
+                                  child: Material(
+                                    color: _selectedMood == mood
+                                        ? theme.colorScheme.primary.withValues(
+                                            alpha: .11,
+                                          )
+                                        : theme.colorScheme.surface,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(18),
+                                      side: BorderSide(
+                                        color: _selectedMood == mood
+                                            ? theme.colorScheme.primary
+                                            : theme.colorScheme.outlineVariant,
+                                        width: _selectedMood == mood ? 2 : 1,
                                       ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  mood.emoji,
-                                  style: const TextStyle(fontSize: 28),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  mood.localLabel,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w900
-                                        : FontWeight.w700,
-                                    color: primaryTextColor,
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: InkWell(
+                                      onTap: () =>
+                                          setState(() => _selectedMood = mood),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                          horizontal: 4,
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            Wrap(
+                                              alignment: WrapAlignment.center,
+                                              crossAxisAlignment:
+                                                  WrapCrossAlignment.center,
+                                              children: [
+                                                ExcludeSemantics(
+                                                  child: Text(
+                                                    mood.emoji,
+                                                    style: const TextStyle(
+                                                      fontSize: 24,
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (_selectedMood == mood)
+                                                  Icon(
+                                                    Icons.check_circle_rounded,
+                                                    color: theme
+                                                        .colorScheme
+                                                        .primary,
+                                                    size: 17,
+                                                  ),
+                                              ],
+                                            ),
+                                            Text(
+                                              switch (mood) {
+                                                MoodType.great => 'Great',
+                                                MoodType.okay => 'Okay',
+                                                MoodType.low => 'Low',
+                                                MoodType.anxious => 'Anxious',
+                                                MoodType.angry => 'Angry',
+                                                MoodType.overwhelmed =>
+                                                  'Overwhelmed',
+                                              },
+                                              textAlign: TextAlign.center,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            Text(
+                                              mood.localLabel,
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color: secondaryTextColor,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  mood.localNote,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: secondaryTextColor,
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                              ),
+                          ],
                         );
                       },
                     ),
@@ -265,11 +289,12 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 10,
                       children: [
                         Text(
-                          'Energy Reservoir',
+                          'Energy',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -281,7 +306,9 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
-                            color: isDark ? theme.colorScheme.primary : const Color(0xFF2E6F60),
+                            color: isDark
+                                ? theme.colorScheme.primary
+                                : const Color(0xFF2E6F60),
                           ),
                         ),
                       ],
@@ -289,11 +316,25 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                     const SizedBox(height: 12),
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
-                        activeTrackColor: isDark ? theme.colorScheme.primary : const Color(0xFF2E6F60),
-                        inactiveTrackColor: (isDark ? theme.colorScheme.primary : const Color(0xFF2E6F60)).withValues(alpha: 0.15),
-                        thumbColor: isDark ? theme.colorScheme.primary : const Color(0xFF2E6F60),
-                        overlayColor: (isDark ? theme.colorScheme.primary : const Color(0xFF2E6F60)).withValues(alpha: 0.12),
-                        valueIndicatorColor: isDark ? theme.colorScheme.primary : const Color(0xFF2E6F60),
+                        activeTrackColor: isDark
+                            ? theme.colorScheme.primary
+                            : const Color(0xFF2E6F60),
+                        inactiveTrackColor:
+                            (isDark
+                                    ? theme.colorScheme.primary
+                                    : const Color(0xFF2E6F60))
+                                .withValues(alpha: 0.15),
+                        thumbColor: isDark
+                            ? theme.colorScheme.primary
+                            : const Color(0xFF2E6F60),
+                        overlayColor:
+                            (isDark
+                                    ? theme.colorScheme.primary
+                                    : const Color(0xFF2E6F60))
+                                .withValues(alpha: 0.12),
+                        valueIndicatorColor: isDark
+                            ? theme.colorScheme.primary
+                            : const Color(0xFF2E6F60),
                       ),
                       child: Slider(
                         value: _energyLevel,
@@ -320,7 +361,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'What contributed to this feeling?',
+                      'Anything to add?',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -331,19 +372,14 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                     TextField(
                       controller: _noteController,
                       maxLines: 4,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: primaryTextColor,
-                      ),
+                      style: TextStyle(fontSize: 14, color: primaryTextColor),
                       decoration: InputDecoration(
                         fillColor: isDark
                             ? theme.colorScheme.surfaceContainerHighest
                             : Colors.white.withValues(alpha: 0.85),
                         hintText:
                             'Take your time, write as little or as much as you need...',
-                        hintStyle: TextStyle(
-                          color: secondaryTextColor,
-                        ),
+                        hintStyle: TextStyle(color: secondaryTextColor),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(20),
                           borderSide: BorderSide.none,
@@ -365,7 +401,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
                       children: [
                         const Icon(
                           Icons.radar_rounded,
@@ -374,7 +410,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Recognise Triggers & Influences',
+                          'What affected you?',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -385,7 +421,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Tap tags that may have influenced your mood to help identify patterns:',
+                      'Choose any that fit, or skip this step.',
                       style: TextStyle(
                         fontSize: 12.5,
                         color: secondaryTextColor,
@@ -411,10 +447,10 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                           },
                           labelStyle: TextStyle(
                             fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                            color: isSelected
-                                ? Colors.white
-                                : primaryTextColor,
+                            fontWeight: isSelected
+                                ? FontWeight.w800
+                                : FontWeight.w600,
+                            color: isSelected ? Colors.white : primaryTextColor,
                           ),
                           backgroundColor: isDark
                               ? theme.colorScheme.surfaceContainerHighest
@@ -426,7 +462,9 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
                             side: BorderSide(
                               color: isSelected
                                   ? const Color(0xFFCA0174)
-                                  : (isDark ? theme.colorScheme.outlineVariant : Colors.black12),
+                                  : (isDark
+                                        ? theme.colorScheme.outlineVariant
+                                        : Colors.black12),
                             ),
                           ),
                         );
@@ -438,7 +476,7 @@ class _MoodCheckinScreenState extends ConsumerState<MoodCheckinScreen> {
               const SizedBox(height: 24),
               SerevoButton(
                 onPressed: _saveCheckin,
-                label: 'Save My Reflection',
+                label: 'Save check-in',
                 icon: Icons.check_circle_outline_rounded,
                 isFullWidth: true,
               ),

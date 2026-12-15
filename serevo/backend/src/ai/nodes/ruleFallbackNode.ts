@@ -138,6 +138,15 @@ export async function ruleFallbackNode(
   if (state.riskLevel === 'high') return {};
   // Keep any acceptable model reply (including length-trimmed ones, which the old check discarded).
   if (hasUsableResponse(state)) return {};
+  if(state.riskLevel!=='medium'){
+    const reason=state.fallbackReason||'model_unavailable';
+    if(reason==='duplicate_reply' && (state.mode==='listen' || state.detectedIntent==='needs_listening')){
+      return {response:'Take your time. You can say as much or as little as you like.',aiProvider:'rules',fallbackReason:reason};
+    }
+    if(state.mode==='listen'||/\b(just listen|nditeerere chete|ngilalele nje|no questions|only listen|no advice)\b/i.test(state.message))
+      return {response:'I’m having trouble replying. You can take your time here.',aiProvider:'rules',fallbackReason:reason};
+    if(state.mode==='distract') return {response:'A tiny game for the wait. Pick a letter and spot three things that start with it.',aiProvider:'rules',fallbackReason:reason};
+  }
 
   return {
     response: contextualResponse(state),

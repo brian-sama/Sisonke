@@ -1,0 +1,43 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> react-example@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2726 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                               2.94 kB │ gzip:   1.06 kB
+dist/assets/index-DeIxdYxd.css               55.02 kB │ gzip:   9.80 kB
+dist/assets/check-cAMcHTWg.js                 0.29 kB │ gzip:   0.24 kB
+dist/assets/plus-DW-qlg15.js                  0.33 kB │ gzip:   0.25 kB
+dist/assets/clock-C6R8jw-I.js                 0.34 kB │ gzip:   0.27 kB
+dist/assets/search-B6qW06z_.js                0.34 kB │ gzip:   0.27 kB
+dist/assets/lock-Dsemr7pP.js                  0.37 kB │ gzip:   0.29 kB
+dist/assets/pen-BmoSjs1M.js                   0.41 kB │ gzip:   0.31 kB
+dist/assets/shield-C-uNnql6.js                0.44 kB │ gzip:   0.33 kB
+dist/assets/ChangePasswordPage-BtV6RIgP.js    2.24 kB │ gzip:   1.13 kB
+dist/assets/Settings-DgZjNUE4.js              2.53 kB │ gzip:   1.00 kB
+dist/assets/Symbols-MGL1zQI1.js               3.44 kB │ gzip:   1.57 kB
+dist/assets/CounselorWorkload-BLH5j_A1.js     3.54 kB │ gzip:   1.38 kB
+dist/assets/CrisisLog-CHprpdIA.js             3.74 kB │ gzip:   1.66 kB
+dist/assets/LoginPage-CiITgz7w.js             3.98 kB │ gzip:   1.56 kB
+dist/assets/FAQBank-C5GzPACQ.js               4.08 kB │ gzip:   1.61 kB
+dist/assets/CohortInsights-CEl1mIBo.js        4.26 kB │ gzip:   1.70 kB
+dist/assets/YAxis-z1lvWJMI.js                 4.42 kB │ gzip:   1.93 kB
+dist/assets/Dashboard-Cn0CUPQN.js             5.01 kB │ gzip:   1.85 kB
+dist/assets/SafetyRules-D4CFzIE6.js           5.08 kB │ gzip:   1.90 kB
+dist/assets/Analytics-DZUT784m.js             6.20 kB │ gzip:   2.11 kB
+dist/assets/CounselorCases-DxUtNnx3.js        6.71 kB │ gzip:   2.72 kB
+dist/assets/OutreachCampaigns-CpKQwdoG.js     7.22 kB │ gzip:   2.44 kB
+dist/assets/ResourcesCMS-B7rHDkhj.js          7.45 kB │ gzip:   2.43 kB
+dist/assets/ModerationQueue-CgAiZWyB.js       7.45 kB │ gzip:   2.48 kB
+dist/assets/PeopleManagement-Bunn-wtA.js     11.42 kB │ gzip:   3.45 kB
+dist/assets/EmergencyContacts-DZL25ocb.js    12.59 kB │ gzip:   3.84 kB
+dist/assets/Legend-BQTW-2Gq.js               13.38 kB │ gzip:   4.60 kB
+dist/assets/LineChart-BzXrWqPO.js            21.28 kB │ gzip:   6.67 kB
+dist/assets/NGOReport-DnIsxnZY.js            27.32 kB │ gzip:   9.22 kB
+dist/assets/BarChart-DpQu_Ls-.js            424.86 kB │ gzip: 123.47 kB
+dist/assets/index-BlCJ4hup.js               456.29 kB │ gzip: 144.93 kB
+✓ built in 3.46s

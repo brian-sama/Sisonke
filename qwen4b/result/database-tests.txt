@@ -1,0 +1,2 @@
+Validated NDJSON stream, listening mode, urgent routing and case reuse passed.
+37 HTTP status checks passed, plus content, deletion and privacy assertions.

@@ -64,7 +64,8 @@ android {
             if (releaseSigning.storeFile != null && releaseSigning.storeFile!!.exists()) {
                 signingConfig = releaseSigning
             } else {
-                signingConfig = signingConfigs.getByName("debug")
+                // Never substitute the debug key for a missing upload key.
+                signingConfig = null
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

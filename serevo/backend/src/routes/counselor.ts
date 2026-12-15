@@ -1,5 +1,6 @@
+import { ownsVoice } from '../services/voice';
 import { Router } from 'express';
-import { desc, eq, sql } from 'drizzle-orm';
+import { desc, eq, sql, and, isNull, notInArray, or } from 'drizzle-orm';
 import { db } from '../db';
 import { auditLogs, counselingMessages, counselorCases, counselorNotes, users } from '../db/schema';
 import { authMiddleware, hasAnyRole } from '../middleware/auth';
@@ -114,7 +115,7 @@ router.post('/requests', authMiddleware, asyncHandler(async (req, res) => {
     SocketService.emitCaseEvent(createdCase.id, createdCase.userId, 'callback:requested', { case: createdCase });
   }
   if (input.riskLevel === 'high') {
-    SocketService.notifyCounselors('case:escalated', { case: createdCase, assignment: autoAssign ? 'auto_assigned' : 'needs_claim' });
+    SocketService.notifyCounselors('case:escalated', { assignment: autoAssign ? 'auto_assigned' : 'needs_claim' });
   }
 
   res.status(201).json({
@@ -191,6 +192,15 @@ router.get('/my-cases', asyncHandler(async (req, res) => {
   res.json({ success: true, data: rows });
 }));
 
+router.get('/my-cases/:id/messages',asyncHandler(async(req,res)=>{
+  const [item]=await db.select({id:counselorCases.id}).from(counselorCases)
+    .where(and(eq(counselorCases.userId,req.user!.id),eq(counselorCases.id,req.params.id))).limit(1);
+  if(!item)return res.sendStatus(404);
+  const messages=await db.select().from(counselingMessages).where(eq(counselingMessages.caseId,item.id))
+    .orderBy(desc(counselingMessages.createdAt)).limit(100);
+  res.set('Cache-Control','no-store').json({success:true,data:messages.reverse()});
+}));
+
 router.get('/my-cases/:id', asyncHandler(async (req, res) => {
   const rows = await db
     .select()
@@ -207,26 +217,32 @@ router.get('/cases', asyncHandler(async (req, res) => {
     return res.status(403).json({ success: false, error: 'Counselor access required.' });
   }
 
-  const rows = await db
-    .select()
-    .from(counselorCases)
-    .orderBy(desc(counselorCases.createdAt))
-    .limit(100);
+  const admin=hasAnyRole(req.user,['admin','system-admin','super-admin']);
+  const rows=await db.select().from(counselorCases)
+    .where(admin ? undefined : or(eq(counselorCases.counselorId,req.user!.id),and(isNull(counselorCases.counselorId),notInArray(counselorCases.status,['resolved','closed']))))
+    .orderBy(sql`CASE WHEN ${counselorCases.riskLevel}='high' AND ${counselorCases.status} NOT IN ('resolved','closed')
+      THEN CASE WHEN ${counselorCases.counselorId} IS NULL THEN 0 ELSE 1 END ELSE 2 END`,
+      sql`CASE WHEN ${counselorCases.riskLevel}='high' AND ${counselorCases.counselorId} IS NULL THEN ${counselorCases.createdAt} END ASC`,
+      desc(counselorCases.createdAt)).limit(100);
+  const visibleRows=rows.map(item=>item.counselorId===req.user!.id && hasAnyRole(req.user,['counselor'])?item:{
+    id:item.id,status:item.status,riskLevel:item.riskLevel,source:item.source,counselorId:item.counselorId,createdAt:item.createdAt,updatedAt:item.updatedAt
+  });
+  res.json({success:true,data:visibleRows});
+}));
 
-  const visibleRows = hasAnyRole(req.user, ['admin', 'system-admin', 'super-admin'])
-    ? rows.map((item) => ({
-        id: item.id,
-        issueCategory: item.issueCategory,
-        status: item.status,
-        riskLevel: item.riskLevel,
-        source: item.source,
-        counselorId: item.counselorId,
-        createdAt: item.createdAt,
-        updatedAt: item.updatedAt,
-      }))
-    : rows.filter((item) => item.counselorId === req.user!.id);
-
-  res.json({ success: true, data: visibleRows });
+router.post('/cases/:id/claim',asyncHandler(async(req,res)=>{
+  if(!hasAnyRole(req.user,['counselor']))return res.sendStatus(403);
+  const id=req.user!.id;
+  const [claimed]=await db.transaction(async tx=>{
+    const rows=await tx.update(counselorCases).set({counselorId:id,status:'assigned',updatedAt:new Date()})
+      .where(and(eq(counselorCases.id,req.params.id),isNull(counselorCases.counselorId),notInArray(counselorCases.status,['resolved','closed']),
+      or(isNull(counselorCases.userId),sql`${counselorCases.userId} <> ${id}`))).returning();
+    if(rows.length) await tx.insert(auditLogs).values({actorId:id,action:'case_claimed',entityType:'counselor_case',entityId:rows[0].id,metadata:{}});
+    return rows;
+  });
+  if(!claimed)return res.status(409).json({success:false,error:'Case unavailable'});
+  SocketService.emitCaseEvent(claimed.id,claimed.userId,'case:assigned',{});
+  return res.json({success:true,data:claimed});
 }));
 
 router.post('/cases/:id/messages', asyncHandler(async (req, res) => {
@@ -240,6 +256,9 @@ router.post('/cases/:id/messages', asyncHandler(async (req, res) => {
   const content = String(req.body.content || '').trim();
   const messageType = String(req.body.messageType || 'text');
   const mediaUrl = req.body.mediaUrl ? String(req.body.mediaUrl) : undefined;
+  if ((mediaUrl || messageType==='voice_note') && (messageType!=='voice_note' || !ownsVoice(req.user!.id,mediaUrl))) {
+    return res.status(400).json({success:false,error:'Please upload a valid voice recording before sending.'});
+  }
   if (!content && !mediaUrl) return res.status(400).json({ success: false, error: 'Message or media is required.' });
 
   const [message] = await db.insert(counselingMessages).values({

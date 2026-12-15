@@ -1,3 +1,6 @@
+import '../../../core/services/reminder.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -117,8 +120,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final currentThemeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
@@ -129,40 +130,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppConstants.spacingMedium),
         children: [
-          _buildSettingsSection(context, 'Appearance & Theme', [
-            ListTile(
-              leading: Icon(
-                isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                color: theme.colorScheme.primary,
-              ),
-              title: const Text('Theme Mode'),
-              subtitle: Text(
-                currentThemeMode == ThemeMode.dark
-                    ? 'Dark mode'
-                    : (currentThemeMode == ThemeMode.light
-                        ? 'Light mode'
-                        : 'System default'),
-              ),
-              trailing: DropdownButton<ThemeMode>(
-                value: currentThemeMode,
-                onChanged: (mode) {
-                  if (mode != null) {
-                    ref.read(themeModeProvider.notifier).setThemeMode(mode);
-                  }
-                },
-                underline: const SizedBox.shrink(),
-                items: const [
-                  DropdownMenuItem(
-                    value: ThemeMode.system,
-                    child: Text('System'),
+          _buildSettingsSection(context, 'Appearance', [
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Theme',
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  DropdownMenuItem(
-                    value: ThemeMode.light,
-                    child: Text('Light'),
-                  ),
-                  DropdownMenuItem(
-                    value: ThemeMode.dark,
-                    child: Text('Dark'),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final option in ThemeMode.values)
+                        ChoiceChip(
+                          label: Text(switch (option) {
+                            ThemeMode.light => 'Light',
+                            ThemeMode.dark => 'Dark',
+                            ThemeMode.system => 'System',
+                          }),
+                          selected: option == currentThemeMode,
+                          onSelected: (_) => ref
+                              .read(themeModeProvider.notifier)
+                              .setThemeMode(option),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -200,7 +195,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 if (context.mounted) {
                   _showSaved(
                     context,
-                    message: value ? 'Quick exit enabled.' : 'Quick exit disabled.',
+                    message: value
+                        ? 'Quick exit enabled.'
+                        : 'Quick exit disabled.',
                   );
                 }
               },
@@ -218,7 +215,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 if (context.mounted) {
                   _showSaved(
                     context,
-                    message: value ? 'Anonymous telemetry allowed.' : 'Telemetry opted out.',
+                    message: value
+                        ? 'Anonymous telemetry allowed.'
+                        : 'Telemetry opted out.',
                   );
                 }
               },
@@ -239,23 +238,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             SwitchListTile(
               secondary: const Icon(Icons.notifications_active_outlined),
               title: const Text('Gentle Daily Reminder'),
-              subtitle: const Text('Receive a quiet morning or evening wellness check-in.'),
+              subtitle: const Text(
+                'A quiet Android reminder around 7 pm Zimbabwe time.',
+              ),
               value: _dailyReminder,
               onChanged: (value) async {
+                try {
+                  if (!await DailyReminder.set(value))
+                    throw const FormatException();
+                } catch (_) {
+                  if (context.mounted)
+                    _showSaved(
+                      context,
+                      message:
+                          'Reminder was not updated. Check Android notification permissions.',
+                    );
+                  return;
+                }
+                if (!mounted) return;
                 setState(() => _dailyReminder = value);
                 await _setBool(AppConstants.enableNotificationsKey, value);
                 if (context.mounted) {
                   _showSaved(
                     context,
-                    message: value ? 'Daily check-in reminders enabled.' : 'Daily reminders disabled.',
+                    message: value
+                        ? 'Daily check-in reminders enabled.'
+                        : 'Daily reminders disabled.',
                   );
                 }
               },
             ),
           ]),
           _buildSettingsSection(context, 'Data & Controls', [
-            _buildSettingsItem(context, 'Organisation programmes', Icons.groups_outlined,
-                () => context.push('/programmes')),
+            _buildSettingsItem(
+              context,
+              'Organisation programmes',
+              Icons.groups_outlined,
+              () => context.push('/programmes'),
+            ),
             _buildSettingsItem(
               context,
               'Saved Bookmarks',
@@ -336,7 +356,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 'This permanently deletes your Serevo account and the data linked to it: '
                 'profile, AI chat history, counselling requests and messages, community posts, '
                 'circle and programme memberships, trusted contact and notifications. '
-                'Mood check-ins and journal entries on this phone are erased too.\n\n'
+                'All local mood, journal, recovery, voice entries and preferences on this device, including other local profiles, will also be erased.\n\n'
                 'This cannot be undone.',
               ),
               if (hasPassword) ...[
@@ -377,16 +397,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (token != null && token.isNotEmpty) {
         await api.deleteAccount(password: hasPassword ? password : null);
       }
+      await api.saveChatMemory({});
+      try {
+        await DailyReminder.set(false);
+      } catch (_) {}
+      final dir = await getApplicationDocumentsDirectory();
+      await for (final file in dir.list(followLinks: false)) {
+        if (file is File &&
+            RegExp(
+              r'^voice_journal_[0-9]+\.m4a$',
+            ).hasMatch(file.uri.pathSegments.last))
+          await file.delete();
+      }
       await LocalDatabaseService().clearAll();
       final prefs = await SharedPreferences.getInstance();
       await prefs.clear();
       messenger.showSnackBar(
-        const SnackBar(content: Text('Your account and data have been deleted.')),
+        const SnackBar(
+          content: Text('Your account and data have been deleted.'),
+        ),
       );
       router.go('/onboarding');
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not delete your account: ${'$e'.replaceFirst('ApiException: ', '')}')),
+        SnackBar(
+          content: Text(
+            'Could not delete your account: ${'$e'.replaceFirst('ApiException: ', '')}',
+          ),
+        ),
       );
     }
   }
@@ -444,7 +482,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return ListTile(
       leading: Icon(icon),
       title: Text(title),
-      trailing: const Icon(Icons.arrow_forward_ios),
+      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: onTap,
     );
   }

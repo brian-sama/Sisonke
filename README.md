@@ -1,3 +1,5 @@
+> Start with V4-START-HERE.md. The notes below describe the previous baseline.
+
 # Serevo
 
 Read [the revision and test guide](SEREVO-START-HERE.md) first. Historical project documentation follows.

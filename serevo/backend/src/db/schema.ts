@@ -41,6 +41,7 @@ export const questionCategoryEnum = pgEnum('question_category', [
 export const reportStatusEnum = pgEnum('report_status', ['pending', 'reviewed', 'resolved', 'dismissed']);
 export const contentStatusEnum = pgEnum('content_status', ['draft', 'review', 'published', 'archived']);
 export const analyticsEventEnum = pgEnum('analytics_event', [
+  'companion_feedback',
   'app_opened',
   'resource_viewed',
   'resource_saved',
@@ -79,6 +80,7 @@ export const users = pgTable('users', {
   email: varchar('email', { length: 255 }).unique(),
   passwordHash: varchar('password_hash', { length: 255 }),
   deviceId: varchar('device_id', { length: 255 }).unique(),
+  guestProofHash: varchar('guest_proof_hash', { length: 64 }),
   isGuest: boolean('is_guest').default(true),
   isSuspended: boolean('is_suspended').default(false),
   suspensionReason: text('suspension_reason'),
@@ -120,6 +122,7 @@ export const userProfiles = pgTable('user_profiles', {
   biometricEnabled: boolean('biometric_enabled').default(false),
   autoLockMinutes: integer('auto_lock_minutes').default(5),
   hideJournalPreview: boolean('hide_journal_preview').default(true),
+  chatStorageConsent: boolean('chat_storage_consent').default(false).notNull(),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at'),
 });
@@ -266,6 +269,8 @@ export const chatbotSessions = pgTable('chatbot_sessions', {
   riskLevel: riskLevelEnum('risk_level').default('low'),
   escalatedCaseId: uuid('escalated_case_id'),
   summary: text('summary'),
+  storageConsent: boolean('storage_consent').default(false).notNull(),
+  isEncrypted: boolean('is_encrypted').default(false).notNull(),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at'),
 });
@@ -276,6 +281,7 @@ export const chatbotMessages = pgTable('chatbot_messages', {
   sender: varchar('sender', { length: 20 }).notNull(),
   content: text('content').notNull(),
   riskLevel: riskLevelEnum('risk_level').default('low'),
+  isEncrypted: boolean('is_encrypted').default(false).notNull(),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -488,3 +494,22 @@ export const enrolments = pgTable('programme_enrolments', {
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   programmeId: uuid('programme_id').notNull().references(() => programmes.id, { onDelete: 'cascade' }),
 }, table => ({ pk: primaryKey({ columns: [table.userId, table.programmeId] }) }));
+
+// Dense vector embeddings for hybrid RAG (BGE-M3 + optional pgvector HNSW index)
+export const knowledgeEmbeddings = pgTable('knowledge_embeddings', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  docId: varchar('doc_id', { length: 160 }).notNull().unique(),
+  docType: varchar('doc_type', { length: 30 }).notNull(),
+  title: varchar('title', { length: 255 }).notNull(),
+  category: varchar('category', { length: 80 }).notNull(),
+  content: text('content').notNull(),
+  tags: varchar('tags', { length: 255 }).array(),
+  contentHash: varchar('content_hash', { length: 64 }).notNull(),
+  embeddingModel: varchar('embedding_model', { length: 80 }).default('bge-m3').notNull(),
+  embeddingJson: jsonb('embedding_json'),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
+});
+
+export type KnowledgeEmbedding = typeof knowledgeEmbeddings.$inferSelect;
+export type NewKnowledgeEmbedding = typeof knowledgeEmbeddings.$inferInsert;

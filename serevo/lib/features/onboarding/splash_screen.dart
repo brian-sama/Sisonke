@@ -1,3 +1,4 @@
+import 'package:serevo/shared/widgets/serevo_mark.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,76 +52,52 @@ class _SplashScreenState extends State<SplashScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? theme.scaffoldBackgroundColor : SerevoColors.cream,
+      backgroundColor: isDark
+          ? theme.scaffoldBackgroundColor
+          : SerevoColors.cream,
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F121C) : Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: SerevoColors.primary.withValues(
-                      alpha: isDark ? 0.3 : 0.12,
-                    ),
-                    blurRadius: 28,
-                    spreadRadius: 2,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SerevoMark(size: 106),
+              const SizedBox(height: 14),
+              Text(
+                'Serevo',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1.2,
+                  color: isDark ? Colors.white : SerevoColors.serevoText,
+                ),
               ),
-              padding: const EdgeInsets.all(12),
-              child: ClipOval(
-                child: Image.asset(
-                  'assets/logo.png',
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.health_and_safety_rounded,
-                    size: 56,
-                    color: SerevoColors.primary,
+              const SizedBox(height: 8),
+              Text(
+                'A space to talk and reflect',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.2,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.7)
+                      : SerevoColors.charcoalSoft,
+                ),
+              ),
+              const SizedBox(height: 48),
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    isDark ? theme.colorScheme.primary : SerevoColors.primary,
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 28),
-            Text(
-              'Serevo',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.5,
-                color: isDark ? Colors.white : SerevoColors.serevoText,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Mental Health & Psychosocial Support',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.2,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.7)
-                    : SerevoColors.charcoalSoft,
-              ),
-            ),
-            const SizedBox(height: 48),
-            SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  isDark ? theme.colorScheme.primary : SerevoColors.primary,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -73,6 +73,53 @@ class SoftSectionHeader extends StatelessWidget {
   }
 }
 
+/// Responsive 2-column (or 1-column on narrow screens / large accessibility text)
+/// card grid where each card expands vertically to fit its text without overflow.
+class AdaptiveToolGrid extends StatelessWidget {
+  final List<Widget> children;
+  final double spacing;
+  final double singleColumnBreakpoint;
+
+  const AdaptiveToolGrid({
+    super.key,
+    required this.children,
+    this.spacing = 12,
+    this.singleColumnBreakpoint = 340,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scaledBody = MediaQuery.textScalerOf(context).scale(16);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final useSingleColumn =
+            constraints.maxWidth < singleColumnBreakpoint || scaledBody >= 21;
+        if (useSingleColumn) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (int i = 0; i < children.length; i++) ...[
+                children[i],
+                if (i < children.length - 1) SizedBox(height: spacing),
+              ],
+            ],
+          );
+        }
+
+        final itemWidth = (constraints.maxWidth - spacing) / 2;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final child in children)
+              SizedBox(width: itemWidth, child: child),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class PastelToolCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -95,55 +142,56 @@ class PastelToolCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final cardBg = isDark ? theme.colorScheme.surfaceContainerHigh : color;
-    final textColor = isDark ? theme.colorScheme.onSurface : SerevoColors.charcoal;
+    final textColor = isDark
+        ? theme.colorScheme.onSurface
+        : SerevoColors.charcoal;
 
     return Material(
       color: cardBg,
-      borderRadius: BorderRadius.circular(28),
-      shape: isDark
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
-              side: BorderSide(
-                color: color.withValues(alpha: 0.35),
-                width: 1.5,
-              ),
-            )
-          : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: isDark
+              ? color.withValues(alpha: 0.35)
+              : theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+          width: 1.2,
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         child: Semantics(
           button: true,
           label: '$title. $subtitle',
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _NatureBadge(icon: icon, isDarkContext: isDark),
-                const Spacer(),
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: textColor,
-                    fontWeight: FontWeight.w900,
-                    height: 1.08,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 132),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _NatureBadge(icon: icon, isDarkContext: isDark),
+                  const SizedBox(height: 16),
+                  Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: textColor,
+                      fontWeight: FontWeight.w900,
+                      height: 1.15,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: textColor.withValues(alpha: 0.68),
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: textColor.withValues(alpha: 0.72),
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

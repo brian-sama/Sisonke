@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { and, eq, desc } from 'drizzle-orm';
+import { and, eq, desc, ne, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { notifications } from '../db/schema';
 import { authMiddleware } from '../middleware/auth';
@@ -14,7 +14,7 @@ router.get('/', asyncHandler(async (req, res) => {
   const list = await db
     .select()
     .from(notifications)
-    .where(eq(notifications.userId, req.user!.id))
+    .where(and(eq(notifications.userId,req.user!.id),ne(notifications.channel,'push-token')))
     .orderBy(desc(notifications.createdAt))
     .limit(100);
 
@@ -41,18 +41,14 @@ const PushTokenSchema = z.object({
 router.post('/push-token', asyncHandler(async (req, res) => {
   const input = PushTokenSchema.parse(req.body);
 
-  await db.insert(notifications).values({
-    userId: req.user!.id,
-    channel: 'push-token',
-    title: 'Push token registered',
-    body: 'Device can receive counselor and safety updates.',
-    metadata: {
-      token: input.token,
-      platform: input.platform,
-      updatedAt: new Date().toISOString(),
-    },
+  await db.transaction(async tx=>{
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${input.token}))`);
+  await tx.execute(sql`DELETE FROM notifications WHERE channel='push-token' AND
+    (CASE WHEN jsonb_typeof(metadata)='string' AND (metadata #>> '{}') LIKE '{%' THEN (metadata #>> '{}')::jsonb ELSE metadata END)->>'token' = ${input.token}`);
+  await tx.execute(sql`INSERT INTO notifications(user_id,channel,title,body,metadata) VALUES(
+    ${req.user!.id},'push-token','Device registration','App notifications',
+    jsonb_build_object('token',${input.token}::text,'platform',${input.platform}::text,'updatedAt',now()))`);
   });
-
   res.status(204).send();
 }));
 

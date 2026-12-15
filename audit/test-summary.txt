@@ -1,0 +1,26 @@
+PASS src/ai/nodes/__tests__/audit.test.ts
+PASS src/ai/nodes/__tests__/specialistUpgrade.test.ts
+PASS src/ai/nodes/__tests__/v3.test.ts
+PASS src/ai/nodes/__tests__/sessionRiskAndXai.test.ts
+PASS src/ai/nodes/__tests__/graph.test.ts
+PASS src/ai/nodes/__tests__/localChat.test.ts
+PASS src/ai/nodes/__tests__/ragEvaluation.test.ts
+      queries: 34 (29 domain, 5 casual negatives)
+      Recall@3:           100.0%
+      MRR:                1.000
+      Negative rejection: 100.0%
+PASS src/ai/nodes/__tests__/safetyNode.test.ts
+PASS src/ai/nodes/__tests__/dpoFeedback.test.ts
+PASS src/ai/nodes/__tests__/handoff.test.ts
+PASS src/ai/nodes/__tests__/riskEvaluation.test.ts
+PASS src/ai/nodes/__tests__/stageNode.test.ts
+PASS src/ai/nodes/__tests__/emotionClassifier.test.ts
+PASS src/ai/nodes/__tests__/privacy.test.ts
+PASS src/ai/nodes/__tests__/emotionNode.test.ts
+Test Suites: 15 passed, 15 total
+Tests:       164 passed, 164 total
+Database migrations completed.
+Database migrations completed.
+Consent, encrypted rows, no-key fallback, revocation, ownership and purge passed.
+Validated NDJSON stream, listening mode, urgent routing and case reuse passed.
+50 HTTP status checks passed, plus content, deletion and privacy assertions.
