@@ -40,7 +40,8 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SEREVO_DIR="$ROOT_DIR/serevo"
-ENV_FILE="$SEREVO_DIR/.env"
+ENV_FILE=""
+COMPOSE_PROJECT="${COMPOSE_PROJECT_NAME:-serevo}"
 BACKUP_DIR="${BACKUP_DIR:-$HOME/serevo-backups}"
 
 MODEL_PRESET="serevo-v3"
@@ -91,6 +92,10 @@ while [[ $# -gt 0 ]]; do
       OFFLINE_BASE_GGUF="${2:-}"
       shift 2
       ;;
+    --env-file)
+      ENV_FILE="${2:-}"
+      shift 2
+      ;;
     -h|--help)
       sed -n '2,35p' "$0"
       exit 0
@@ -132,7 +137,7 @@ case "$MODEL_PRESET" in
 esac
 
 dc() {
-  docker compose --env-file "$ENV_FILE" \
+  docker compose -p "$COMPOSE_PROJECT" --env-file "$ENV_FILE" \
     -f "$SEREVO_DIR/docker-compose.prod.yml" \
     -f "$COMPOSE_OVERLAY" "$@"
 }
@@ -169,11 +174,21 @@ docker compose version >/dev/null 2>&1 || {
   exit 1
 }
 
-if [[ ! -f "$ENV_FILE" ]]; then
-  echo "ERROR: $ENV_FILE not found." >&2
-  echo "Create it from $SEREVO_DIR/.env.production.example and set POSTGRES_PASSWORD and JWT_SECRET first." >&2
+if [[ -z "$ENV_FILE" ]]; then
+  for candidate in "$SEREVO_DIR/.env.production" "$SEREVO_DIR/.env" "$ROOT_DIR/.env.production" "$ROOT_DIR/.env"; do
+    if [[ -f "$candidate" ]]; then
+      ENV_FILE="$candidate"
+      break
+    fi
+  done
+fi
+
+if [[ -z "$ENV_FILE" || ! -f "$ENV_FILE" ]]; then
+  echo "ERROR: No .env file found (checked serevo/.env.production, serevo/.env, .env.production, .env)." >&2
+  echo "Pass --env-file /path/to/.env or create $SEREVO_DIR/.env.production with POSTGRES_PASSWORD and JWT_SECRET." >&2
   exit 1
 fi
+echo "    Using env file: $ENV_FILE (Docker Compose project: $COMPOSE_PROJECT)"
 
 set -a
 # shellcheck disable=SC1090
