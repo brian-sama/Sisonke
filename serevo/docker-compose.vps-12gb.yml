@@ -1,0 +1,25 @@
+# Shared 12 GB / 6-vCPU VPS tuning overlay for Serevo v4 (serevo:4b-chat-v3).
+# Benchmarked on a 6-vCPU 12 GB VPS co-hosting Mailcow and other services:
+#   threads=3, num_ctx=2048 -> ~4.4s warm (7.1 tok/s), avoiding vCPU contention.
+services:
+  backend:
+    environment:
+      LOCAL_AI_ENABLED: "true"
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-serevo:4b-chat-v3}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_NUM_THREAD: ${OLLAMA_NUM_THREAD:-3}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-2048}
+      OLLAMA_NUM_PREDICT: ${OLLAMA_NUM_PREDICT:-120}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-24000}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:--1}
+      EXTERNAL_AI_FALLBACK_ENABLED: "false"
+  ollama:
+    cpus: "3.5"
+    mem_limit: 6g
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "2"
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_CONTEXT_LENGTH: "2048"
+      OLLAMA_KEEP_ALIVE: "-1"

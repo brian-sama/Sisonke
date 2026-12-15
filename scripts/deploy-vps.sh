@@ -110,7 +110,7 @@ done
 case "$MODEL_PRESET" in
   serevo-v3)
     OLLAMA_TAG="serevo:4b-chat-v3"
-    COMPOSE_OVERLAY="$ROOT_DIR/qwen4b/compose.v3.yml"
+    COMPOSE_OVERLAY="$SEREVO_DIR/docker-compose.vps-12gb.yml"
     ;;
   gemma4-e4b)
     OLLAMA_TAG="serevo-gemma4-e4b"
@@ -435,22 +435,26 @@ if [[ "$ADMIN_CODE" != "200" ]]; then
   echo "WARNING: Admin dashboard returned HTTP ${ADMIN_CODE}." >&2
 fi
 
-echo "--- Live Ollama smoke test ($OLLAMA_TAG, think=false) ---"
-SMOKE_PAYLOAD="{\"model\":\"${OLLAMA_TAG}\",\"stream\":false,\"think\":false,\"messages\":[{\"role\":\"user\",\"content\":\"Hi, I had a long day at school.\"}],\"options\":{\"num_ctx\":4096,\"num_predict\":60,\"temperature\":0.4}}"
+echo "--- Warm-loading & testing Ollama ($OLLAMA_TAG, think=false) ---"
+SMOKE_PAYLOAD="{\"model\":\"${OLLAMA_TAG}\",\"stream\":false,\"think\":false,\"keep_alive\":-1,\"messages\":[{\"role\":\"user\",\"content\":\"Hi, I had a long day at school.\"}],\"options\":{\"num_ctx\":${OLLAMA_NUM_CTX:-2048},\"num_predict\":60,\"temperature\":0.4,\"num_thread\":${OLLAMA_NUM_THREAD:-3}}}"
 if [[ "$HOST_OLLAMA" == "true" ]]; then
-  curl -fsS --max-time 25 -H 'Content-Type: application/json' -d "$SMOKE_PAYLOAD" "http://127.0.0.1:11434/api/chat" | python3 -c "import json,sys; d=json.load(sys.stdin); print('Reply:', (d.get('message',{}).get('content') or '').strip())"
+  curl -fsS --max-time 90 -H 'Content-Type: application/json' -d "$SMOKE_PAYLOAD" "http://127.0.0.1:11434/api/chat" >/dev/null
+  curl -fsS --max-time 25 -H 'Content-Type: application/json' -d "$SMOKE_PAYLOAD" "http://127.0.0.1:11434/api/chat" | python3 -c "import json,sys; d=json.load(sys.stdin); print('Warm reply:', (d.get('message',{}).get('content') or '').strip())"
 else
   dc exec -T backend node -e "
-    fetch((process.env.OLLAMA_BASE_URL || 'http://ollama:11434') + '/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify($SMOKE_PAYLOAD),
-      signal: AbortSignal.timeout(25000)
-    }).then(r => r.json()).then(d => {
+    (async () => {
+      const url = (process.env.OLLAMA_BASE_URL || 'http://ollama:11434') + '/api/chat';
+      const body = JSON.stringify($SMOKE_PAYLOAD);
+      // Warm-load once (handles cold disk load)
+      await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(90000) });
+      // Measure warm turn
+      const t0 = Date.now();
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(25000) });
+      const d = await r.json();
       const text = (d.message && d.message.content || '').trim();
       if (!text) { console.error('Empty Ollama reply'); process.exit(1); }
-      console.log('Reply:', text);
-    }).catch(e => { console.error(e); process.exit(1); });
+      console.log('Warm reply (' + ((Date.now() - t0) / 1000).toFixed(2) + 's):', text);
+    })().catch(e => { console.error(e); process.exit(1); });
   "
 fi
 

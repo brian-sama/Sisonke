@@ -83,11 +83,13 @@ export async function localModelNode(state: SerevoGraphState): Promise<Partial<S
   const host = (process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').replace(/\/$/, '');
   const resolved = resolveOllamaModelConfig(process.env.OLLAMA_CHAT_MODEL);
   const signal = AbortSignal.timeout(resolved.timeoutMs);
+  const rawKeepAlive = (process.env.OLLAMA_KEEP_ALIVE || '30m').trim();
+  const keepAlive = rawKeepAlive === '-1' ? -1 : rawKeepAlive;
   try {
     const reply = await fetch(host + '/api/chat', {
       signal, method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
-        model: resolved.model, messages: localMessages(state), stream: false, keep_alive: '30m',
+        model: resolved.model, messages: localMessages(state), stream: false, keep_alive: keepAlive,
         ...(resolved.disableThinking ? {think: false} : {}),
         options: resolved.options,
       }),
