@@ -2,7 +2,7 @@
 # Serevo VPS deployment & Ollama model update script.
 #
 # Safely backs up PostgreSQL and voice uploads, ensures CHAT_ENCRYPTION_KEY is set,
-# installs/selects the requested Ollama model tier, runs migrations through 0015,
+# installs/selects the requested Ollama model tier, runs migrations through 0017,
 # optionally syncs BGE-M3 hybrid RAG embeddings, rebuilds backend + admin, and verifies health.
 #
 # Usage (from the Serevo repo root on your Linux VPS):

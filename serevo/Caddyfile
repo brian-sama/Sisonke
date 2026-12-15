@@ -1,8 +1,21 @@
 serevo.mmpzmne.co.zw {
 	encode zstd gzip
 
-	@api path /api/*
-	reverse_proxy @api backend:3001
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>headers>Authorization delete
+				request>headers>X-Serevo-Guest delete
+				request>headers>Cookie delete
+			}
+		}
+	}
+
+	@api path /api/* /socket.io/*
+	reverse_proxy @api backend:3001 {
+		flush_interval -1
+	}
 
 	reverse_proxy admin:80
 }
